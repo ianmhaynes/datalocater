@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Clients — DataLocater{% endblock %}
+{% block page_title %}Clients{% endblock %}
+
+{% block topbar_actions %}
+<a href="/clients/new" class="btn btn-primary">+ New Client</a>
+{% endblock %}
+
+{% block content %}
+
+{% if clients %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Company</th>
+        <th>Email</th>
+        <th>API Key</th>
+        <th>Scrapes</th>
+        <th>Records</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in clients %}
+      <tr>
+        <td class="bold">{{ c.name }}</td>
+        <td class="text-muted">{{ c.company or '—' }}</td>
+        <td class="text-muted">{{ c.email or '—' }}</td>
+        <td class="mono" style="font-size:11px">
+          {% if c.api_key %}
+            <span style="color:var(--grn)">●</span> {{ c.api_key[:12] }}…
+          {% else %}
+            <span style="color:var(--txt3)">Not set</span>
+          {% endif %}
+        </td>
+        <td class="mono">{{ c.scrape_count }}</td>
+        <td class="mono" style="color:var(--acc)">{{ "{:,}".format(c.total_records) }}</td>
+        <td>
+          <div class="flex gap-2">
+            <a href="/clients/{{ c.id }}/edit" class="btn btn-ghost btn-sm">Edit</a>
+            <a href="/scrape?client={{ c.id }}" class="btn btn-secondary btn-sm">Scrape</a>
+            <form action="/clients/{{ c.id }}/delete" method="POST" style="display:inline"
+                  onsubmit="return confirm('Delete {{ c.name }}?')">
+              <button type="submit" class="btn btn-danger btn-sm">✕</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">👥</div>
+  <div class="empty-title">No clients yet</div>
+  <div class="empty-sub">Add clients to organise scrapes and manage API keys</div>
+  <a href="/clients/new" class="btn btn-primary mt-3">Add your first client</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,952 @@
+{% extends "base.html" %}
+{% block title %}New Scrape — DataLocater{% endblock %}
+{% block page_title %}New Scrape{% endblock %}
+
+{% block head %}
+<style>
+.scrape-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 56px);margin:-24px;overflow:hidden}
+.scrape-sidebar{background:var(--sur);border-right:1px solid var(--bdr);overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.scrape-main{display:flex;flex-direction:column;overflow:hidden}
+.slabel{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.mini-input{background:var(--sur2);border:1px solid var(--bdr2);color:var(--txt);font-size:12px;padding:7px 10px;border-radius:var(--r);outline:none;width:100%;font-family:var(--mono)}
+.mini-input:focus{border-color:var(--acc)}
+.mini-input::placeholder{color:var(--txt3)}
+select.mini-input option{background:var(--sur2)}
+.kw-input-row{display:flex;gap:6px;margin-bottom:5px}
+.kw-add-btn{background:var(--acc);color:#000;border:none;border-radius:var(--r);width:34px;height:34px;cursor:pointer;font-size:20px;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.kw-add-btn:hover{background:#22d3ee}
+.kw-hint{font-size:10px;color:var(--txt3);margin-bottom:6px;line-height:1.4}
+.kw-chips{display:flex;flex-wrap:wrap;gap:4px;min-height:32px;padding:6px;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:4px}
+.kw-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.3);color:var(--acc);border-radius:4px;padding:3px 8px;font-size:11px;font-family:var(--mono)}
+.kw-chip-x{cursor:pointer;color:var(--txt3);font-size:14px;line-height:1;margin-left:2px}
+.kw-chip-x:hover{color:var(--dan)}
+.kw-empty{font-size:11px;color:var(--txt3);font-style:italic;padding:2px 4px}
+.kw-count{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:4px}
+.preset-toggle{padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--r);font-size:11px;color:var(--txt2);user-select:none}
+.preset-toggle:hover{color:var(--txt)}
+.preset-dropdown{display:none;border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.preset-dropdown.open{display:block}
+.preset-search-wrap{padding:6px;background:var(--sur2);border-bottom:1px solid var(--bdr)}
+.preset-list-inner{max-height:180px;overflow-y:auto;background:var(--sur2)}
+.preset-item{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;font-size:12px;color:var(--txt2);border-bottom:1px solid rgba(255,255,255,0.03)}
+.preset-item:hover{background:rgba(255,255,255,0.05);color:var(--txt)}
+.state-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.state-tab{font-size:11px;font-weight:600;padding:4px 10px;border-radius:4px;border:1px solid var(--bdr);background:var(--sur2);color:var(--txt3);cursor:pointer;font-family:var(--mono);transition:all 0.12s}
+.state-tab.on{border-color:var(--acc) !important;color:#000 !important;background:var(--acc) !important;font-weight:700 !important}
+.region-list{max-height:140px;overflow-y:auto;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--r);padding:5px}
+.region-check{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:4px;cursor:pointer;font-size:12px;color:var(--txt2)}
+.region-check:hover{background:rgba(255,255,255,0.04);color:var(--txt)}
+.region-check input{accent-color:var(--acc2);cursor:pointer}
+.settings-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-label{font-size:11px;color:var(--txt2);margin-bottom:3px}
+.action-area{padding-top:8px;border-top:1px solid var(--bdr);display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.cost-est{font-size:10px;color:var(--txt3);font-family:var(--mono);text-align:center;line-height:1.4}
+.main-tabs{display:flex;background:var(--sur);border-bottom:1px solid var(--bdr);padding:0 20px;flex-shrink:0}
+.main-tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.12s}
+.main-tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.progress-strip{background:var(--sur);border-bottom:1px solid var(--bdr);padding:10px 20px;flex-shrink:0;display:none}
+.progress-strip.show{display:block}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px}
+.progress-label{font-size:12px;color:var(--txt2);font-family:var(--mono);display:flex;align-items:center;gap:6px}
+.progress-metrics{display:flex;gap:16px;flex-wrap:wrap}
+.pm{font-family:var(--mono);font-size:12px;color:var(--txt2)}.pm span{color:var(--acc)}
+.pbg{background:var(--sur2);height:4px;border-radius:2px}
+.pbar{background:linear-gradient(90deg,var(--acc),var(--acc2));height:4px;border-radius:2px;transition:width 0.4s;width:0%}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--txt3);flex-shrink:0;display:inline-block}
+.sdot.run{background:var(--acc);animation:pulse 1.5s infinite}
+.sdot.done{background:var(--grn)}
+.sdot.pause{background:var(--warn)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.results-area{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tab-pane{display:none;flex:1;overflow:hidden;flex-direction:column}
+.tab-pane.active{display:flex}
+.log-area{flex:1;overflow-y:auto;padding:12px 20px;font-family:var(--mono);font-size:11px}
+.log-line{display:flex;gap:10px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.log-ts{color:var(--txt3);flex-shrink:0;min-width:60px}
+.lm{color:var(--txt2)}.lm.ok{color:var(--grn)}.lm.warn{color:var(--warn)}.lm.error{color:var(--dan)}
+#map{flex:1;min-height:400px}
+.results-table-pane{flex:1;overflow:auto}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:1000}
+.overlay.show{display:flex}
+.dialog{background:var(--sur);border:1px solid var(--bdr2);border-radius:var(--r2);padding:28px;width:min(420px,90vw)}
+.dlg-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.dlg-stat{background:var(--sur2);border-radius:var(--r);padding:12px;text-align:center}
+.dlg-stat-n{font-family:var(--mono);font-size:22px;font-weight:700}
+.dlg-stat-l{font-size:10px;color:var(--txt3);text-transform:uppercase;margin-top:4px}
+.dialog-btns{display:flex;flex-direction:column;gap:8px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="scrape-layout">
+
+  <aside class="scrape-sidebar">
+
+    <div>
+      <div class="slabel">Scrape Name</div>
+      <input class="mini-input" id="scrapeName" placeholder="e.g. Dog Walkers Sydney" />
+    </div>
+
+    <div>
+      <div class="slabel">Client (optional)</div>
+      <select class="mini-input" id="clientId">
+        <option value="">No client</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.name }}{% if c.company %} — {{ c.company }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <div class="slabel">Google Places API Key</div>
+      <div style="display:flex;gap:6px">
+        <input type="password" class="mini-input" id="apiKey" placeholder="AIzaSy…" style="flex:1" />
+        <button type="button" onclick="saveKey()" style="background:var(--sur2);border:1px solid var(--bdr2);color:var(--acc);border-radius:var(--r);padding:0 10px;cursor:pointer;font-size:12px;flex-shrink:0;white-space:nowrap">💾 Save</button>
+      </div>
+      <div style="font-size:10px;color:var(--txt3);margin-top:3px;display:flex;justify-content:space-between">
+        <a href="/help" style="color:var(--acc);text-decoration:none">How to get a key →</a>
+        <span id="keySaved" style="color:var(--grn);display:none">✓ saved</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="slabel">
+        Search Terms
+        <span style="font-size:10px;cursor:pointer;color:var(--dan);font-weight:400;text-transform:none;letter-spacing:0" onclick="clearKeywords()">clear all</span>
+      </div>
+      <div class="kw-input-row">
+        <input type="text" class="mini-input" id="kwInput"
+               placeholder="e.g. dog walker, marina, airport…"
+               style="flex:1"
+               onkeydown="if(event.key==='Enter'){addKeyword();event.preventDefault()}" />
+        <button type="button" class="kw-add-btn" onclick="addKeyword()">+</button>
+      </div>
+      <div class="kw-hint">Press Enter or + to add · Comma-separated adds multiple · Build as many as you need</div>
+      <div class="kw-chips" id="kwChips"></div>
+      <div class="kw-count" id="kwCount"></div>
+      <div>
+        <div class="preset-toggle" onclick="togglePresets()">
+          <span>📋 Fill from preset category</span>
+          <span id="presetArrow">▼</span>
+        </div>
+        <div class="preset-dropdown" id="presetDropdown">
+          <div class="preset-search-wrap">
+            <input type="text" class="mini-input" id="presetSearch"
+                   placeholder="Search presets…" oninput="filterPresets()"
+                   style="font-size:11px" />
+          </div>
+          <div class="preset-list-inner" id="presetListInner">
+            {% for pid, preset in presets.items() %}
+            {% if pid != 'custom' %}
+            <div class="preset-item" data-id="{{ pid }}" onclick="fillFromPreset('{{ pid }}')">
+              <span>{{ preset.icon }}</span>
+              <span>{{ preset.label }}</span>
+              <span style="margin-left:auto;font-size:10px;color:var(--txt3);font-family:var(--mono)">{{ preset.keywords|length }}kw</span>
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location builder -->
+    <div>
+      <div class="slabel">
+        Locations
+        <span style="font-size:10px;color:var(--dan);font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer" onclick="clearLocations()">clear all</span>
+      </div>
+
+      <!-- Country selector -->
+      <div style="margin-bottom:6px">
+        <div class="mini-label">Country</div>
+        <select class="mini-input" id="locCountry" onchange="loadLocCountry()">
+          <option value="">Select country…</option>
+          <option value="Australia">🇦🇺 Australia</option>
+          <option value="United Kingdom">🇬🇧 United Kingdom</option>
+          <option value="United States">🇺🇸 United States</option>
+          <option value="Canada">🇨🇦 Canada</option>
+          <option value="New Zealand">🇳🇿 New Zealand</option>
+          <option value="Ireland">🇮🇪 Ireland</option>
+          <option value="Singapore">🇸🇬 Singapore</option>
+          <option value="Japan">🇯🇵 Japan</option>
+          <option value="Germany">🇩🇪 Germany</option>
+          <option value="France">🇫🇷 France</option>
+          <option value="Netherlands">🇳🇱 Netherlands</option>
+          <option value="South Africa">🇿🇦 South Africa</option>
+          <option value="Nigeria">🇳🇬 Nigeria</option>
+          <option value="Kenya">🇰🇪 Kenya</option>
+          <option value="India">🇮🇳 India</option>
+          <option value="UAE">🇦🇪 UAE</option>
+          <option value="Brazil">🇧🇷 Brazil</option>
+          <option value="Mexico">🇲🇽 Mexico</option>
+          <option value="custom">🌍 Other (type below)</option>
+        </select>
+      </div>
+
+      <!-- State filter tabs -->
+      <div id="locStateWrap" style="display:none;margin-bottom:6px">
+        <div class="mini-label" style="display:flex;justify-content:space-between">
+          <span>State / Region</span>
+          <span style="display:flex;gap:6px">
+            <span style="color:var(--acc);cursor:pointer;font-size:10px;text-decoration:underline" onclick="selectAllLocStates()">All</span>
+            <span style="color:var(--txt3);cursor:pointer;font-size:10px;text-decoration:underline" onclick="selectNoLocStates()">None</span>
+          </span>
+        </div>
+        <div class="state-tabs" id="locStateTabs" style="margin-top:4px"></div>
+      </div>
+
+      <!-- City checkboxes -->
+      <div id="locCityWrap" style="display:none;margin-bottom:6px">
+        <div class="mini-label" style="display:flex;justify-content:space-between">
+          <span>Cities</span>
+          <span style="display:flex;gap:6px">
+            <span style="color:var(--acc);cursor:pointer;font-size:10px;text-decoration:underline" onclick="selectAllLocCities()">All</span>
+            <span style="color:var(--txt3);cursor:pointer;font-size:10px;text-decoration:underline" onclick="selectNoLocCities()">None</span>
+          </span>
+        </div>
+        <div class="region-list" id="locCityList" style="margin-top:4px;max-height:160px"></div>
+      </div>
+
+      <!-- Custom country input -->
+      <div id="locCustomWrap" style="display:none;margin-bottom:6px">
+        <div class="mini-label">Type city, region or country</div>
+        <div class="kw-input-row" style="margin-bottom:0">
+          <input class="mini-input" id="locCustomInput" placeholder="e.g. Tokyo Japan, Lagos Nigeria"
+                 style="flex:1"
+                 onkeydown="if(event.key==='Enter'){addCustomLoc();event.preventDefault()}" />
+          <button type="button" class="kw-add-btn" onclick="addCustomLoc()" id="locCustomBtn">+</button>
+        </div>
+      </div>
+
+      <!-- Add selected button -->
+      <div id="locAddWrap" style="display:none;margin-bottom:6px">
+        <button type="button" onclick="addSelectedCities()"
+                style="background:var(--acc);color:#000;border:none;border-radius:var(--r);padding:8px;cursor:pointer;font-size:12px;font-weight:600;width:100%">
+          + Add Selected Cities
+        </button>
+      </div>
+
+      <div class="kw-hint">Add cities from multiple countries by selecting and clicking Add</div>
+
+      <!-- Location chips -->
+      <div id="locChips" style="display:flex;flex-wrap:wrap;gap:4px;min-height:32px;padding:6px;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--r)">
+        <span style="font-size:11px;color:var(--txt3);font-style:italic;padding:2px 4px">No locations yet — select a country above</span>
+      </div>
+      <div id="locCount" style="font-size:10px;color:var(--txt3);font-family:var(--mono);margin-top:4px"></div>
+    </div>
+
+
+
+    <div>
+      <div class="slabel">Settings</div>
+      <div class="settings-row">
+        <div>
+          <div class="mini-label">Budget (USD $)</div>
+          <input type="number" class="mini-input" id="budget" value="10" min="1" max="9999" />
+        </div>
+        <div>
+          <div class="mini-label">Radius</div>
+          <select class="mini-input" id="radius">
+            <option value="5000">5 km</option>
+            <option value="10000">10 km</option>
+            <option value="15000" selected>15 km</option>
+            <option value="25000">25 km</option>
+            <option value="50000">50 km</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-area">
+      <button class="btn btn-primary btn-full btn-lg" id="btnStart" onclick="startScrape()">▶ Start Scrape</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button class="btn btn-danger btn-full" id="btnStop" onclick="stopScrape()" disabled>■ Stop</button>
+        <button class="btn btn-success btn-full" id="btnDl" onclick="downloadCSV()" disabled>↓ CSV</button>
+      </div>
+      <div class="cost-est" id="costEst">Add search terms and select regions to see estimate</div>
+    </div>
+
+  </aside>
+
+  <div class="scrape-main">
+    <div class="progress-strip" id="progressStrip">
+      <div class="progress-info">
+        <div class="progress-label">
+          <span class="sdot" id="sdot"></span>
+          <span id="statusText">Ready</span>
+          &nbsp;·&nbsp;
+          <span id="currentQuery" style="color:var(--txt3)">—</span>
+        </div>
+        <div class="progress-metrics">
+          <div class="pm">Records: <span id="mRec">0</span></div>
+          <div class="pm">Queries: <span id="mQ">0</span></div>
+          <div class="pm">Cost: <span id="mC">$0.00</span></div>
+          <div class="pm">Progress: <span id="mPct">0%</span></div>
+        </div>
+      </div>
+      <div class="pbg"><div class="pbar" id="pbar"></div></div>
+    </div>
+
+    <div class="main-tabs">
+      <div class="main-tab active" data-tab="log" onclick="switchTab('log')">Activity Log</div>
+      <div class="main-tab" data-tab="map" onclick="switchTab('map')">Map View</div>
+      <div class="main-tab" data-tab="table" onclick="switchTab('table')">Results Table</div>
+    </div>
+
+    <div class="results-area">
+      <div class="tab-pane active" id="pane-log">
+        <div class="log-area" id="logArea">
+          <div style="padding:60px;text-align:center;color:var(--txt3);font-size:12px;font-family:var(--mono)">
+            Add search terms, select regions and click ▶ Start Scrape
+          </div>
+        </div>
+      </div>
+      <div class="tab-pane" id="pane-map">
+        <div id="map"></div>
+      </div>
+      <div class="tab-pane" id="pane-table">
+        <div class="results-table-pane">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Address</th><th>Suburb</th><th>State</th><th>Post</th><th>Rating</th><th>Keyword</th></tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--txt3);font-size:12px">No results yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <h2 style="color:var(--warn);margin-bottom:16px">⚠ Budget Limit Reached</h2>
+    <div class="dlg-stats">
+      <div class="dlg-stat"><div class="dlg-stat-n" id="dlgRec" style="color:var(--acc)">0</div><div class="dlg-stat-l">Records</div></div>
+      <div class="dlg-stat"><div class="dlg-stat-n" id="dlgQ">0</div><div class="dlg-stat-l">Queries</div></div>
+      <div class="dlg-stat"><div class="dlg-stat-n" id="dlgCost" style="color:var(--warn)">$0</div><div class="dlg-stat-l">Spent</div></div>
+    </div>
+    <div class="dialog-btns">
+      <button class="btn btn-primary btn-full" onclick="extend(5)">+ Extend by $5.00 and continue</button>
+      <button class="btn btn-full" style="background:rgba(59,130,246,0.15);color:var(--acc2);border:1px solid rgba(59,130,246,0.3)" onclick="extend(10)">+ Extend by $10.00 and continue</button>
+      <button class="btn btn-ghost btn-full" onclick="customExtend()">Enter custom amount…</button>
+      <button class="btn btn-danger btn-full" onclick="saveStop()">Save CSV and stop</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PRESETS = {{ presets | tojson }};
+const ALL_REGIONS = {{ regions | tojson }};
+let activeKeywords = [];
+let jobId = null, pollTimer = null, map, markerCount = 0;
+
+window.onload = () => {
+  renderChips();
+  initMap();
+  estimateCost();
+  loadSavedKey();
+  const d = new Date();
+  document.getElementById('scrapeName').value = `Scrape ${d.getDate()} ${d.toLocaleString('default',{month:'short'})} ${d.getFullYear()}`;
+};
+
+// ── Keywords ──────────────────────────────────────────────────────
+function addKeyword() {
+  const input = document.getElementById('kwInput');
+  const raw = input.value.trim();
+  if (!raw) return;
+  raw.split(',').map(k => k.trim()).filter(Boolean).forEach(k => {
+    if (!activeKeywords.includes(k)) activeKeywords.push(k);
+  });
+  input.value = '';
+  input.focus();
+  renderChips();
+  estimateCost();
+}
+
+function removeKeyword(idx) {
+  activeKeywords.splice(idx, 1);
+  renderChips();
+  estimateCost();
+}
+
+function clearKeywords() {
+  if (activeKeywords.length && !confirm('Clear all search terms?')) return;
+  activeKeywords = [];
+  renderChips();
+  estimateCost();
+}
+
+function renderChips() {
+  const wrap = document.getElementById('kwChips');
+  const countEl = document.getElementById('kwCount');
+  if (!activeKeywords.length) {
+    wrap.innerHTML = '<span class="kw-empty">No search terms yet — type above and press Enter or +</span>';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+  wrap.innerHTML = activeKeywords.map((k, i) =>
+    `<span class="kw-chip">${esc(k)}<span class="kw-chip-x" onclick="removeKeyword(${i})">×</span></span>`
+  ).join('');
+  if (countEl) countEl.textContent = `${activeKeywords.length} term${activeKeywords.length !== 1 ? 's' : ''} — each searched across every selected region`;
+}
+
+// ── Presets ───────────────────────────────────────────────────────
+function togglePresets() {
+  const dd = document.getElementById('presetDropdown');
+  const open = !dd.classList.contains('open');
+  dd.classList.toggle('open', open);
+  document.getElementById('presetArrow').textContent = open ? '▲' : '▼';
+}
+
+function filterPresets() {
+  const q = document.getElementById('presetSearch').value.toLowerCase();
+  document.querySelectorAll('#presetListInner .preset-item').forEach(el => {
+    el.style.display = (!q || el.textContent.toLowerCase().includes(q)) ? 'flex' : 'none';
+  });
+}
+
+function fillFromPreset(id) {
+  const preset = PRESETS[id];
+  if (!preset) return;
+  preset.keywords.forEach(k => { if (!activeKeywords.includes(k)) activeKeywords.push(k); });
+  renderChips();
+  estimateCost();
+  document.getElementById('presetDropdown').classList.remove('open');
+  document.getElementById('presetArrow').textContent = '▼';
+}
+
+// ── Regions ───────────────────────────────────────────────────────
+function loadCountry() {
+  const country = document.getElementById('country').value;
+  const regions = ALL_REGIONS[country] || {};
+  const states = Object.keys(regions);
+  document.getElementById('stateTabs').innerHTML = states.map(s =>
+    `<div class="state-tab on" data-state="${s}" onclick="toggleStateTab(this)">${s}</div>`
+  ).join('');
+  showAllRegions();
+  estimateCost();
+}
+
+function showStateRegions(state, country) {
+  const c = country || document.getElementById('country').value;
+  const regions = ALL_REGIONS[c]?.[state] || [];
+  document.getElementById('regionList').innerHTML = regions.map(([name]) =>
+    `<label class="region-check">
+      <input type="checkbox" checked data-state="${state}" data-region="${name}" onchange="estimateCost()" />
+      ${name}
+    </label>`
+  ).join('');
+}
+
+function toggleStateTab(el) {
+  el.classList.toggle('on');
+  showAllRegions();
+  estimateCost();
+}
+
+function showAllRegions() {
+  const country = document.getElementById('country').value;
+  const regions = ALL_REGIONS[country] || {};
+  const onStates = [...document.querySelectorAll('.state-tab.on')].map(t => t.dataset.state);
+  let html = '';
+  onStates.forEach(state => {
+    const stateRegions = regions[state] || [];
+    if (stateRegions.length) {
+      html += `<div style="font-size:10px;color:var(--acc);font-family:var(--mono);padding:4px 4px 2px;font-weight:600">${state}</div>`;
+      html += stateRegions.map(([name]) =>
+        `<label class="region-check"><input type="checkbox" checked data-state="${state}" data-region="${name}" onchange="estimateCost()" />${name}</label>`
+      ).join('');
+    }
+  });
+  document.getElementById('regionList').innerHTML = html ||
+    '<div style="padding:8px;font-size:11px;color:var(--txt3);font-style:italic">No states selected</div>';
+}
+
+function toggleAllStates(on) {
+  document.querySelectorAll('.state-tab').forEach(t => t.classList.toggle('on', on));
+  showAllRegions();
+  estimateCost();
+}
+
+function getSelectedRegions() {
+  return {};
+}
+
+function estimateCost() {
+  const total = activeLocations.length;
+  const kwCount = activeKeywords.length;
+  const queries = kwCount * total;
+  document.getElementById('costEst').textContent = kwCount && total
+    ? `${kwCount} terms x ${total} locations = ~${queries} queries · est. USD $${(queries*0.017).toFixed(2)}`
+    : !kwCount ? 'Add search terms above' : 'Add locations below';
+}
+
+// ── Map ───────────────────────────────────────────────────────────
+function initMap() {
+  map = L.map('map').setView([-27, 134], 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    {attribution:'© CartoDB', maxZoom:19}).addTo(map);
+}
+
+function addMarkers(markers) {
+  markers.forEach(m => {
+    if (m.lat && m.lng) {
+      L.circleMarker([m.lat, m.lng], {radius:5,fillColor:'#06b6d4',color:'#22d3ee',weight:1,opacity:0.9,fillOpacity:0.7})
+       .addTo(map).bindPopup(`<b>${m.name}</b><br>${m.address}`);
+    }
+  });
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-'+tab));
+  if (tab === 'map') setTimeout(() => map.invalidateSize(), 100);
+}
+
+// ── Scrape ────────────────────────────────────────────────────────
+async function startScrape() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Please enter your Google Places API key'); return; }
+  if (!activeKeywords.length) { alert('Add at least one search term'); return; }
+  if (!activeLocations.length) { alert('Add at least one location'); return; }
+
+  const resp = await fetch('/api/start', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      api_key: apiKey, keywords: activeKeywords, regions: {},
+      custom_locations: activeLocations.map(l => ({name: l.label, lat: l.lat, lng: l.lng, query: l.label})),
+      country: 'Global',
+      budget: +document.getElementById('budget').value || 10,
+      radius: +document.getElementById('radius').value || 15000,
+      name: document.getElementById('scrapeName').value || 'Scrape',
+      client_id: document.getElementById('clientId').value || null,
+    })
+  });
+  const data = await resp.json();
+  if (data.error) { alert(data.error); return; }
+
+  jobId = data.job_id; markerCount = 0;
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnStop').disabled = false;
+  document.getElementById('btnDl').disabled = true;
+  document.getElementById('progressStrip').classList.add('show');
+  setStatus('run', 'Running…');
+  pollTimer = setInterval(poll, 1200);
+}
+
+async function poll() {
+  if (!jobId) return;
+  try {
+    const r = await fetch(`/api/status/${jobId}`);
+    const d = await r.json();
+    document.getElementById('mRec').textContent = d.records.toLocaleString();
+    document.getElementById('mQ').textContent = d.queries;
+    document.getElementById('mC').textContent = `$${d.cost.toFixed(2)}`;
+    document.getElementById('mPct').textContent = `${d.progress}%`;
+    document.getElementById('pbar').style.width = d.progress + '%';
+    document.getElementById('currentQuery').textContent = d.current || '';
+    document.getElementById('logArea').innerHTML = d.log.slice().reverse().map(l =>
+      `<div class="log-line"><span class="log-ts">${l.ts}</span><span class="lm ${l.kind||''}">${esc(l.msg)}</span></div>`
+    ).join('');
+    if (d.markers?.length > markerCount) { addMarkers(d.markers.slice(markerCount)); markerCount = d.markers.length; }
+    if (d.records > 0) {
+      document.getElementById('resultsBody').innerHTML =
+        `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--txt2);font-family:var(--mono)">
+          ${d.records.toLocaleString()} records — <button class="btn btn-primary btn-sm" onclick="downloadCSV()">↓ Download CSV</button>
+        </td></tr>`;
+    }
+    if (d.status === 'budget_pause') {
+      clearInterval(pollTimer);
+      document.getElementById('dlgRec').textContent = d.records.toLocaleString();
+      document.getElementById('dlgQ').textContent = d.queries;
+      document.getElementById('dlgCost').textContent = `$${d.cost.toFixed(2)}`;
+      document.getElementById('overlay').classList.add('show');
+      setStatus('pause', 'Budget limit reached');
+    }
+    if (d.status === 'complete' || d.status === 'stopped') {
+      clearInterval(pollTimer);
+      setStatus('done', `${d.status === 'complete' ? 'Complete' : 'Stopped'} — ${d.records.toLocaleString()} records`);
+      document.getElementById('btnStart').disabled = false;
+      document.getElementById('btnStop').disabled = true;
+      document.getElementById('btnDl').disabled = false;
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function stopScrape() {
+  if (!jobId) return;
+  clearInterval(pollTimer);
+  await fetch(`/api/stop/${jobId}`, {method:'POST'});
+  setStatus('done', 'Stopped');
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  document.getElementById('btnDl').disabled = false;
+}
+
+async function extend(amt) {
+  document.getElementById('overlay').classList.remove('show');
+  await fetch(`/api/extend/${jobId}`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:amt})});
+  setStatus('run', 'Continuing…');
+  pollTimer = setInterval(poll, 1200);
+}
+
+async function customExtend() {
+  const amt = parseFloat(prompt('Extend budget by USD $:', '5'));
+  if (amt > 0) extend(amt);
+}
+
+async function saveStop() {
+  document.getElementById('overlay').classList.remove('show');
+  await stopScrape(); downloadCSV();
+}
+
+function downloadCSV() { if (jobId) window.location.href = `/api/download/${jobId}`; }
+
+function setStatus(s, t) {
+  document.getElementById('sdot').className = 'sdot ' + s;
+  document.getElementById('statusText').textContent = t;
+}
+
+async function saveKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { alert('Enter an API key first'); return; }
+  await fetch('/api/save-key', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});
+  document.getElementById('keySaved').style.display = 'inline';
+  setTimeout(() => document.getElementById('keySaved').style.display = 'none', 3000);
+}
+
+async function loadSavedKey() {
+  try {
+    const r = await fetch('/api/load-key');
+    const d = await r.json();
+    if (d.key) document.getElementById('apiKey').value = d.key;
+  } catch(e) {}
+}
+
+// ── Custom global locations ───────────────────────────────────────
+let customLocations = []; // [{name, lat, lng}]
+
+async function addCustomLocation() {
+  const input = document.getElementById('customLocInput');
+  const query = input.value.trim();
+  if (!query) return;
+
+  const btn = document.getElementById('customLocBtn');
+  btn.textContent = '…';
+  btn.disabled = true;
+
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) {
+    alert('Enter your API key first — needed to geocode locations');
+    btn.textContent = '+';
+    btn.disabled = false;
+    return;
+  }
+
+  try {
+    // Use Google Geocoding API
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(query)}&key=${apiKey}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+
+    if (data.status !== 'OK' || !data.results.length) {
+      alert(`Could not find "${query}" — try being more specific, e.g. "Tokyo Japan"`);
+      btn.textContent = '+';
+      btn.disabled = false;
+      return;
+    }
+
+    const result = data.results[0];
+    const loc = result.geometry.location;
+    const name = result.formatted_address;
+
+    // Check not already added
+    if (customLocations.find(l => l.name === name)) {
+      alert('Already added');
+      btn.textContent = '+';
+      btn.disabled = false;
+      input.value = '';
+      return;
+    }
+
+    customLocations.push({ name, lat: loc.lat, lng: loc.lng, query });
+    input.value = '';
+    renderCustomLocs();
+    estimateCost();
+
+  } catch(e) {
+    alert('Geocoding failed — check your API key and internet connection');
+  }
+
+  btn.textContent = '+';
+  btn.disabled = false;
+  input.focus();
+}
+
+function removeCustomLoc(idx) {
+  customLocations.splice(idx, 1);
+  renderCustomLocs();
+  estimateCost();
+}
+
+function renderCustomLocs() {
+  const wrap = document.getElementById('customLocChips');
+  const countEl = document.getElementById('customLocCount');
+  if (!customLocations.length) {
+    wrap.innerHTML = '<span style="font-size:11px;color:var(--txt3);font-style:italic;padding:2px 4px">No custom locations yet</span>';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+  wrap.innerHTML = customLocations.map((loc, i) =>
+    `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);color:#a78bfa;border-radius:4px;padding:3px 8px;font-size:11px;font-family:var(--mono);max-width:100%;overflow:hidden">
+      📍 ${esc(loc.query || loc.name.split(',')[0])}
+      <span style="color:var(--txt3);font-size:10px">${loc.lat.toFixed(2)},${loc.lng.toFixed(2)}</span>
+      <span onclick="removeCustomLoc(${i})" style="cursor:pointer;color:var(--txt3);font-size:14px;line-height:1;margin-left:2px">×</span>
+    </span>`
+  ).join('');
+  if (countEl) countEl.textContent = `${customLocations.length} location${customLocations.length !== 1 ? 's' : ''}`;
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Location builder ─────────────────────────────────────────────
+let activeLocations = [];
+
+const CITY_DATA = {
+  "Australia": {
+    "NSW": [["Sydney CBD",-33.8688,151.2093],["Parramatta",-33.815,151.0011],["Newcastle",-32.9283,151.7817],["Wollongong",-34.4278,150.8931],["Central Coast",-33.4242,151.3414],["Albury",-36.0737,146.9135],["Wagga Wagga",-35.1082,147.3598],["Coffs Harbour",-30.2986,153.1094],["Port Macquarie",-31.4333,152.9082],["Dubbo",-32.2569,148.6011],["Tamworth",-31.0833,150.9167],["Lismore",-28.8174,153.2796],["Bathurst",-33.4167,149.5833],["Orange",-33.2833,149.1],["Nowra",-34.8833,150.6],["Maitland",-32.7167,151.55],["Broken Hill",-31.9505,141.4534],["Armidale",-30.5131,151.6664],["Grafton",-29.6907,152.9341],["Cessnock",-32.8333,151.3500]],
+    "VIC": [["Melbourne CBD",-37.8136,144.9631],["Geelong",-38.1499,144.3617],["Ballarat",-37.5622,143.8503],["Bendigo",-36.757,144.2794],["Shepparton",-36.3833,145.399],["Traralgon",-38.195,146.5408],["Warrnambool",-38.3833,142.4833],["Mildura",-34.185,142.1625],["Wodonga",-36.1214,146.8883],["Dandenong",-37.987,145.216],["Frankston",-38.144,145.126],["Sunbury",-37.5779,144.7278],["Wangaratta",-36.3581,146.3124],["Sale",-38.1,147.0667],["Horsham",-36.7167,142.2],["Swan Hill",-35.3378,143.5544],["Echuca",-36.1333,144.75],["Hamilton",-37.7333,142.0167]],
+    "QLD": [["Brisbane CBD",-27.4698,153.0251],["Gold Coast",-28.0167,153.4],["Sunshine Coast",-26.65,153.0667],["Townsville",-19.2589,146.8169],["Cairns",-16.9186,145.7781],["Toowoomba",-27.5598,151.9507],["Rockhampton",-23.3791,150.51],["Bundaberg",-24.8661,152.3489],["Mackay",-21.1411,149.1861],["Hervey Bay",-25.2886,152.8389],["Mount Isa",-20.7256,139.4927],["Gladstone",-23.8427,151.2567],["Maryborough",-25.5383,152.7019],["Gympie",-26.1897,152.6655],["Ipswich",-27.6143,152.7619],["Redcliffe",-27.2297,153.1011],["Caboolture",-27.0667,152.95],["Emerald",-23.5272,148.1620]],
+    "SA": [["Adelaide CBD",-34.9285,138.6007],["Elizabeth",-34.7167,138.6667],["Mount Gambier",-37.8311,140.7822],["Whyalla",-33.0333,137.5667],["Norwood",-34.9167,138.6333],["Port Augusta",-32.4936,137.7667],["Port Pirie",-33.1833,138.0167],["Victor Harbor",-35.5500,138.6167],["Murray Bridge",-35.1167,139.2667],["Port Lincoln",-34.7236,135.8561]],
+    "WA": [["Perth CBD",-31.9505,115.8605],["Fremantle",-32.0569,115.7439],["Joondalup",-31.7443,115.7666],["Bunbury",-33.3271,115.6414],["Mandurah",-32.5269,115.7219],["Geraldton",-28.7744,114.6153],["Rockingham",-32.2783,115.7297],["Kalgoorlie",-30.7489,121.4658],["Albany",-35.0269,117.8836],["Broome",-17.9614,122.2359],["Port Hedland",-20.3167,118.5667],["Karratha",-20.7377,116.8463],["Busselton",-33.6500,115.3333],["Esperance",-33.8617,121.8917]],
+    "ACT": [["Canberra CBD",-35.2809,149.13],["Belconnen",-35.235,149.068],["Tuggeranong",-35.4244,149.0644],["Gungahlin",-35.1833,149.1333],["Woden",-35.3500,149.0833]],
+    "TAS": [["Hobart",-42.8806,147.325],["Launceston",-41.4332,147.1441],["Devonport",-41.1806,146.3497],["Burnie",-41.0558,145.9044],["Ulverstone",-41.1667,146.1667]],
+    "NT": [["Darwin",-12.4634,130.8456],["Alice Springs",-23.698,133.8807],["Katherine",-14.4647,132.2636],["Palmerston",-12.4833,130.9833]]
+  },
+  "United Kingdom": {
+    "England": [["London",51.5074,-0.1276],["Manchester",53.4808,-2.2426],["Birmingham",52.4862,-1.8904],["Leeds",53.8008,-1.5491],["Sheffield",53.3811,-1.4701],["Bristol",51.4545,-2.5879],["Liverpool",53.4084,-2.9916],["Newcastle",54.9783,-1.6178],["Nottingham",52.9548,-1.1581],["Leicester",52.6369,-1.1398],["Brighton",50.8225,-0.1372],["Southampton",50.9097,-1.4044],["Oxford",51.752,-1.2577],["Cambridge",52.2053,0.1218],["Coventry",52.4068,-1.5197],["Plymouth",50.3755,-4.1427],["Derby",52.9225,-1.4746],["Stoke",53.0027,-2.1794],["Wolverhampton",52.5833,-2.1333],["Norwich",52.6309,1.2974],["Reading",51.4543,-0.9781],["Exeter",50.7184,-3.5339],["Sunderland",54.9069,-1.3838],["Middlesbrough",54.5742,-1.2346],["York",53.9600,-1.0873],["Portsmouth",50.8198,-1.0873],["Milton Keynes",52.0406,-0.7594],["Northampton",52.2405,-0.9027],["Luton",51.8787,-0.4200],["Peterborough",52.5733,-0.2333]],
+    "Scotland": [["Glasgow",55.8642,-4.2518],["Edinburgh",55.9533,-3.1883],["Aberdeen",57.1497,-2.0943],["Dundee",56.462,-2.9707],["Inverness",57.4778,-4.2247],["Stirling",56.1165,-3.9369],["Perth",56.3950,-3.4312],["Livingston",55.9000,-3.5167]],
+    "Wales": [["Cardiff",51.4816,-3.1791],["Swansea",51.6214,-3.9436],["Newport",51.5842,-2.9977],["Wrexham",53.0452,-2.9930],["Barry",51.4050,-3.2867]],
+    "Northern Ireland": [["Belfast",54.5973,-5.9301],["Londonderry",54.9966,-7.3086],["Lisburn",54.5167,-6.0500],["Newry",54.1758,-6.3394]]
+  },
+  "United States": {
+    "California": [["Los Angeles",34.0522,-118.2437],["San Francisco",37.7749,-122.4194],["San Diego",32.7157,-117.1611],["San Jose",37.3382,-121.8863],["Sacramento",38.5816,-121.4944],["Fresno",36.7378,-119.7871],["Long Beach",33.7701,-118.1937],["Oakland",37.8044,-122.2712],["Bakersfield",35.3733,-119.0187],["Anaheim",33.8353,-117.9145],["Santa Ana",33.7455,-117.8677],["Riverside",33.9533,-117.3962],["Stockton",37.9577,-121.2908],["Irvine",33.6839,-117.7946],["Chula Vista",32.6401,-117.0842],["Santa Rosa",38.4405,-122.7141],["Modesto",37.6391,-120.9969],["Oxnard",34.1975,-119.1771],["Fontana",34.0922,-117.4350],["Moreno Valley",33.9425,-117.2297]],
+    "New York": [["New York City",40.7128,-74.006],["Buffalo",42.8864,-78.8784],["Rochester",43.1566,-77.6088],["Albany",42.6526,-73.7562],["Syracuse",43.0481,-76.1474],["Yonkers",40.9312,-73.8988],["New Rochelle",40.9115,-73.7824],["Mount Vernon",40.9126,-73.8371]],
+    "Texas": [["Houston",29.7604,-95.3698],["Dallas",32.7767,-96.797],["Austin",30.2672,-97.7431],["San Antonio",29.4241,-98.4936],["Fort Worth",32.7555,-97.3308],["El Paso",31.7619,-106.485],["Arlington",32.7357,-97.1081],["Corpus Christi",27.8006,-97.3964],["Plano",33.0198,-96.6989],["Lubbock",33.5779,-101.8552],["Garland",32.9126,-96.6389],["Irving",32.8141,-96.9489],["Laredo",27.5306,-99.4803],["Amarillo",35.2220,-101.8313]],
+    "Florida": [["Miami",25.7617,-80.1918],["Orlando",28.5383,-81.3792],["Tampa",27.9506,-82.4572],["Jacksonville",30.3322,-81.6557],["St Petersburg",27.7731,-82.6400],["Hialeah",25.8576,-80.2781],["Fort Lauderdale",26.1224,-80.1373],["Tallahassee",30.4518,-84.2807],["Cape Coral",26.5629,-81.9495],["Gainesville",29.6516,-82.3248],["Clearwater",27.9659,-82.8001],["Sarasota",27.3364,-82.5307],["Daytona Beach",29.2108,-81.0228],["Pensacola",30.4213,-87.2169]],
+    "Illinois": [["Chicago",41.8781,-87.6298],["Aurora",41.7606,-88.3201],["Rockford",42.2711,-89.0940],["Joliet",41.5250,-88.0817],["Naperville",41.7508,-88.1535],["Springfield",39.7817,-89.6501],["Peoria",40.6936,-89.5890]],
+    "Pennsylvania": [["Philadelphia",39.9526,-75.1652],["Pittsburgh",40.4406,-79.9959],["Allentown",40.6023,-75.4714],["Erie",42.1292,-80.0851],["Reading",40.3356,-75.9269],["Scranton",41.4090,-75.6624]],
+    "Ohio": [["Columbus",39.9612,-82.9988],["Cleveland",41.4993,-81.6944],["Cincinnati",39.1031,-84.5120],["Toledo",41.6639,-83.5552],["Akron",41.0814,-81.5190],["Dayton",39.7589,-84.1916]],
+    "Georgia": [["Atlanta",33.749,-84.388],["Augusta",33.4735,-82.0105],["Columbus",32.4610,-84.9877],["Savannah",32.0835,-81.0998],["Athens",33.9519,-83.3576],["Macon",32.8407,-83.6324]],
+    "North Carolina": [["Charlotte",35.2271,-80.8431],["Raleigh",35.7796,-78.6382],["Greensboro",36.0726,-79.7920],["Durham",35.9940,-78.8986],["Winston-Salem",36.0999,-80.2442],["Fayetteville",35.0527,-78.8784]],
+    "Michigan": [["Detroit",42.3314,-83.0458],["Grand Rapids",42.9634,-85.6681],["Warren",42.5145,-83.0146],["Sterling Heights",42.5803,-83.0302],["Lansing",42.7325,-84.5555],["Ann Arbor",42.2808,-83.7430]],
+    "Washington": [["Seattle",47.6062,-122.3321],["Spokane",47.6588,-117.426],["Tacoma",47.2529,-122.4443],["Vancouver",45.6387,-122.6615],["Bellevue",47.6101,-122.2015],["Olympia",47.0379,-122.9007]],
+    "Arizona": [["Phoenix",33.4484,-112.074],["Tucson",32.2226,-110.9747],["Mesa",33.4152,-111.8315],["Chandler",33.3062,-111.8413],["Scottsdale",33.4942,-111.9261],["Glendale",33.5387,-112.1859],["Gilbert",33.3528,-111.7890]],
+    "Colorado": [["Denver",39.7392,-104.9903],["Colorado Springs",38.8339,-104.8214],["Aurora",39.7294,-104.8319],["Fort Collins",40.5853,-105.0844],["Lakewood",39.7047,-105.0814],["Boulder",40.0150,-105.2705]],
+    "Massachusetts": [["Boston",42.3601,-71.0589],["Worcester",42.2626,-71.8023],["Springfield",42.1015,-72.5898],["Cambridge",42.3736,-71.1097],["Lowell",42.6334,-71.3162],["Brockton",42.0834,-71.0184]],
+    "Tennessee": [["Nashville",36.1627,-86.7816],["Memphis",35.1495,-90.0490],["Knoxville",35.9606,-83.9207],["Chattanooga",35.0456,-85.3097],["Clarksville",36.5298,-87.3595]],
+    "Virginia": [["Virginia Beach",36.8529,-75.9780],["Norfolk",36.8508,-76.2859],["Chesapeake",36.7682,-76.2875],["Richmond",37.5407,-77.4360],["Newport News",37.0871,-76.4730],["Alexandria",38.8048,-77.0469]],
+    "New Jersey": [["Newark",40.7357,-74.1724],["Jersey City",40.7178,-74.0431],["Paterson",40.9168,-74.1718],["Elizabeth",40.6640,-74.2107],["Edison",40.5187,-74.4121]],
+    "Indiana": [["Indianapolis",39.7684,-86.1581],["Fort Wayne",41.1306,-85.1289],["Evansville",37.9716,-87.5711],["South Bend",41.6764,-86.2520],["Carmel",39.9784,-86.1180]],
+    "Missouri": [["Kansas City",39.0997,-94.5786],["St Louis",38.6270,-90.1994],["Springfield",37.2090,-93.2923],["Columbia",38.9517,-92.3341]],
+    "Wisconsin": [["Milwaukee",43.0389,-87.9065],["Madison",43.0731,-89.4012],["Green Bay",44.5133,-88.0133],["Kenosha",42.5847,-87.8212]],
+    "Minnesota": [["Minneapolis",44.9778,-93.2650],["St Paul",44.9537,-93.0900],["Rochester",44.0121,-92.4802],["Duluth",46.7867,-92.1005]],
+    "Oregon": [["Portland",45.5051,-122.6750],["Salem",44.9429,-123.0351],["Eugene",44.0521,-123.0868],["Gresham",45.5001,-122.4302]],
+    "Nevada": [["Las Vegas",36.1699,-115.1398],["Henderson",36.0395,-114.9817],["Reno",39.5296,-119.8138],["North Las Vegas",36.1989,-115.1175]],
+    "Maryland": [["Baltimore",39.2904,-76.6122],["Frederick",39.4143,-77.4105],["Gaithersburg",39.1434,-77.2014],["Rockville",39.0840,-77.1528]],
+    "Other States": [["Honolulu",21.3069,-157.8583],["Anchorage",61.2181,-149.9003],["Albuquerque",35.0844,-106.6504],["Omaha",41.2565,-95.9345],["Louisville",38.2527,-85.7585],["Baton Rouge",30.4515,-91.1871],["Oklahoma City",35.4676,-97.5164],["Tulsa",36.1540,-95.9928],["Wichita",37.6922,-97.3375],["Sioux Falls",43.5473,-96.7283],["Des Moines",41.5868,-93.6250],["Little Rock",34.7465,-92.2896],["Jackson",32.2988,-90.1848],["Birmingham",33.5186,-86.8104],["Salt Lake City",40.7608,-111.8910],["Providence",41.8240,-71.4128],["Hartford",41.7658,-72.6851]]
+  },
+  "Canada": {
+    "Ontario": [["Toronto",43.6532,-79.3832],["Ottawa",45.4215,-75.6972],["Hamilton",43.2557,-79.8711],["London",42.9849,-81.2453],["Mississauga",43.589,-79.6442],["Brampton",43.7315,-79.7624],["Markham",43.8561,-79.3370],["Vaughan",43.8361,-79.4986],["Kitchener",43.4516,-80.4925],["Windsor",42.3149,-83.0364],["Barrie",44.3894,-79.6903],["Oshawa",43.8971,-78.8658],["Sudbury",46.4900,-80.9900],["Kingston",44.2312,-76.4860],["Thunder Bay",48.3809,-89.2477]],
+    "British Columbia": [["Vancouver",49.2827,-123.1207],["Victoria",48.4284,-123.3656],["Kelowna",49.888,-119.496],["Surrey",49.1913,-122.8329],["Burnaby",49.2488,-122.9805],["Richmond",49.1666,-123.1336],["Abbotsford",49.0504,-122.3045],["Coquitlam",49.2838,-122.7932],["Kamloops",50.6745,-120.3273],["Nanaimo",49.1659,-123.9401],["Prince George",53.9171,-122.7497]],
+    "Alberta": [["Calgary",51.0447,-114.0719],["Edmonton",53.5461,-113.4938],["Red Deer",52.2681,-113.8112],["Lethbridge",49.6956,-112.8451],["St Albert",53.6335,-113.6253],["Medicine Hat",50.0418,-110.6775],["Grande Prairie",55.1699,-118.7964],["Airdrie",51.2917,-114.0144]],
+    "Quebec": [["Montreal",45.5017,-73.5673],["Quebec City",46.8139,-71.2082],["Laval",45.6066,-73.6921],["Gatineau",45.4765,-75.7013],["Longueuil",45.5314,-73.5186],["Sherbrooke",45.4042,-71.8929],["Saguenay",48.4001,-71.0665],["Trois-Rivieres",46.3432,-72.5418]],
+    "Manitoba": [["Winnipeg",49.8951,-97.1384],["Brandon",49.8485,-99.9500],["Steinbach",49.5258,-96.6840],["Thompson",55.7435,-97.8553]],
+    "Saskatchewan": [["Saskatoon",52.1332,-106.6700],["Regina",50.4452,-104.6189],["Prince Albert",53.2033,-105.7531],["Moose Jaw",50.3934,-105.5519]],
+    "Nova Scotia": [["Halifax",44.6488,-63.5752],["Sydney",46.1368,-60.1942],["Truro",45.3648,-63.2800],["New Glasgow",45.5897,-62.6469]],
+    "New Brunswick": [["Moncton",46.0878,-64.7782],["Saint John",45.2733,-66.0633],["Fredericton",45.9636,-66.6431]]
+  },
+  "New Zealand": {
+    "North Island": [["Auckland",-36.8485,174.7633],["Wellington",-41.2865,174.7762],["Hamilton",-37.7826,175.2793],["Tauranga",-37.6878,176.1651],["Palmerston North",-40.3523,175.6082],["Napier",-39.4928,176.919],["Hastings",-39.6386,176.8344],["Rotorua",-38.1368,176.2497],["Whangarei",-35.7275,174.3166],["New Plymouth",-39.0556,174.0752],["Whanganui",-39.9306,175.0472],["Gisborne",-38.6623,178.0176]],
+    "South Island": [["Christchurch",-43.5321,172.6362],["Dunedin",-45.8788,170.5036],["Nelson",-41.2706,173.2839],["Invercargill",-46.4132,168.3538],["Queenstown",-45.0312,168.6626],["Timaru",-44.3904,171.2373],["Blenheim",-41.5133,173.9536],["Wanaka",-44.7033,169.1317]]
+  },
+  "Ireland": {
+    "Republic": [["Dublin",53.3498,-6.2603],["Cork",51.8985,-8.4756],["Limerick",52.668,-8.6305],["Galway",53.2707,-9.0568],["Waterford",52.2593,-7.1101],["Drogheda",53.7189,-6.3478],["Dundalk",54.0009,-6.4154],["Swords",53.4597,-6.2181],["Bray",53.2026,-6.1116],["Navan",53.6528,-6.6781]],
+    "Northern Ireland": [["Belfast",54.5973,-5.9301],["Londonderry",54.9966,-7.3086],["Lisburn",54.5167,-6.0500],["Newry",54.1758,-6.3394],["Armagh",54.3503,-6.6528]]
+  },
+  "Singapore": {
+    "Singapore": [["Central",1.3521,103.8198],["Jurong",1.3329,103.7439],["Tampines",1.3540,103.9449],["Woodlands",1.4382,103.7861],["Bedok",1.3236,103.9303],["Ang Mo Kio",1.3691,103.8454],["Toa Payoh",1.3343,103.8563],["Bukit Timah",1.3294,103.8021],["Clementi",1.3152,103.7649],["Choa Chu Kang",1.3840,103.7470]]
+  },
+  "Japan": {
+    "Kanto": [["Tokyo",35.6895,139.6917],["Yokohama",35.4437,139.6380],["Kawasaki",35.5308,139.7172],["Saitama",35.8617,139.6489],["Chiba",35.6073,140.1233],["Sagamihara",35.5667,139.3667],["Hachioji",35.6667,139.3167]],
+    "Kansai": [["Osaka",34.6937,135.5022],["Kyoto",35.0116,135.7681],["Kobe",34.6901,135.1955],["Nara",34.6851,135.8048],["Himeji",34.8167,134.6833],["Wakayama",34.2333,135.1667]],
+    "Other": [["Sapporo",43.0618,141.3544],["Fukuoka",33.5902,130.4017],["Hiroshima",34.3853,132.4596],["Sendai",38.2682,140.8719],["Nagoya",35.1815,136.9066],["Niigata",37.9161,139.0364],["Shizuoka",34.9756,138.3828],["Okayama",34.6617,133.9344],["Kumamoto",32.8031,130.7079],["Kagoshima",31.5969,130.5571]]
+  },
+  "Germany": {
+    "West": [["Munich",48.1351,11.5820],["Frankfurt",50.1109,8.6821],["Cologne",50.9333,6.9603],["Dusseldorf",51.2217,6.7735],["Stuttgart",48.7758,9.1829],["Dortmund",51.5136,7.4653],["Essen",51.4566,7.0116],["Duisburg",51.4344,6.7623],["Bochum",51.4818,7.2162],["Wuppertal",51.2562,7.1508],["Bonn",50.7374,7.0982],["Mannheim",49.4875,8.4660],["Karlsruhe",49.0069,8.4037],["Nuremberg",49.4521,11.0767],["Augsburg",48.3717,10.8983]],
+    "East": [["Berlin",52.5200,13.4050],["Hamburg",53.5511,9.9937],["Leipzig",51.3397,12.3731],["Dresden",51.0504,13.7372],["Hannover",52.3759,9.7320],["Bremen",53.0793,8.8017],["Magdeburg",52.1317,11.6392],["Rostock",54.0924,12.0991]]
+  },
+  "France": {
+    "North": [["Paris",48.8566,2.3522],["Lille",50.6292,3.0573],["Rouen",49.4432,1.0993],["Reims",49.2628,4.0317],["Strasbourg",48.5734,7.7521],["Metz",49.1193,6.1757],["Amiens",49.8941,2.2958]],
+    "South": [["Lyon",45.7640,4.8357],["Marseille",43.2965,5.3698],["Toulouse",43.6047,1.4442],["Nice",43.7102,7.2620],["Bordeaux",44.8378,-0.5792],["Nantes",47.2184,-1.5534],["Montpellier",43.6119,3.8772],["Grenoble",45.1885,5.7245],["Rennes",48.1147,-1.6794],["Tours",47.3900,0.6892]]
+  },
+  "South Africa": {
+    "Gauteng": [["Johannesburg",-26.2041,28.0473],["Pretoria",-25.7479,28.1871],["Soweto",-26.2677,27.8547],["Ekurhuleni",-26.3167,28.4167],["Tshwane",-25.7463,28.1876]],
+    "Western Cape": [["Cape Town",-33.9249,18.4241],["Stellenbosch",-33.9321,18.8601],["George",-33.9667,22.4500],["Paarl",-33.7333,18.9667],["Worcester",-33.6464,19.4486]],
+    "KwaZulu-Natal": [["Durban",-29.8587,31.0218],["Pietermaritzburg",-29.6006,30.3645],["Newcastle",-27.7667,29.9333],["Richards Bay",-28.7833,32.0833]],
+    "Other": [["Port Elizabeth",-33.9608,25.6022],["Bloemfontein",-29.0852,26.2041],["East London",-32.9833,27.9116],["Polokwane",-23.9045,29.4688],["Nelspruit",-25.4745,30.9703],["Kimberley",-28.7282,24.7499]]
+  },
+  "Nigeria": {
+    "Southwest": [["Lagos",6.5244,3.3792],["Ibadan",7.3776,3.9470],["Abeokuta",7.1475,3.3619],["Sagamu",6.8389,3.6481],["Ijebu-Ode",6.8197,3.9172]],
+    "Southeast": [["Port Harcourt",4.8156,7.0134],["Enugu",6.4307,7.4951],["Onitsha",6.1522,6.7836],["Owerri",5.4836,7.0498],["Aba",5.1063,7.3667],["Umuahia",5.5333,7.4833]],
+    "North": [["Abuja",9.0579,7.3986],["Kano",11.9964,8.5167],["Kaduna",10.5222,7.4381],["Jos",9.9285,8.8921],["Maiduguri",11.8311,13.1510],["Zaria",11.0667,7.7000],["Sokoto",13.0622,5.2339]],
+    "Midwest": [["Benin City",6.3350,5.6145],["Warri",5.5167,5.7480],["Asaba",6.2000,6.7500],["Sapele",5.9010,5.6826]]
+  },
+  "India": {
+    "North": [["Delhi",28.7041,77.1025],["Jaipur",26.9124,75.7873],["Lucknow",26.8467,80.9462],["Chandigarh",30.7333,76.7794],["Agra",27.1767,78.0081],["Kanpur",26.4499,80.3319],["Varanasi",25.3176,82.9739],["Meerut",28.9845,77.7064],["Allahabad",25.4358,81.8463],["Amritsar",31.6340,74.8723],["Ludhiana",30.9010,75.8573],["Jodhpur",26.2389,73.0243],["Udaipur",24.5854,73.7125]],
+    "South": [["Bangalore",12.9716,77.5946],["Chennai",13.0827,80.2707],["Hyderabad",17.3850,78.4867],["Kochi",9.9312,76.2673],["Coimbatore",11.0168,76.9558],["Visakhapatnam",17.6868,83.2185],["Madurai",9.9252,78.1198],["Thiruvananthapuram",8.5241,76.9366],["Vijayawada",16.5062,80.6480],["Mysore",12.2958,76.6394],["Tiruchirappalli",10.7905,78.7047]],
+    "West": [["Mumbai",19.0760,72.8777],["Pune",18.5204,73.8567],["Ahmedabad",23.0225,72.5714],["Surat",21.1702,72.8311],["Nagpur",21.1458,79.0882],["Vadodara",22.3072,73.1812],["Rajkot",22.3039,70.8022],["Nashik",19.9975,73.7898]],
+    "East": [["Kolkata",22.5726,88.3639],["Bhubaneswar",20.2961,85.8245],["Patna",25.5941,85.1376],["Guwahati",26.1445,91.7362],["Ranchi",23.3441,85.3096],["Jamshedpur",22.8046,86.2029]]
+  },
+  "UAE": {
+    "UAE": [["Dubai",25.2048,55.2708],["Abu Dhabi",24.4539,54.3773],["Sharjah",25.3462,55.4136],["Ajman",25.4052,55.5136],["Ras Al Khaimah",25.7895,55.9432],["Fujairah",25.1288,56.3264],["Al Ain",24.2075,55.7447]]
+  },
+  "Brazil": {
+    "Southeast": [["Sao Paulo",-23.5505,-46.6333],["Rio de Janeiro",-22.9068,-43.1729],["Belo Horizonte",-19.9191,-43.9378],["Campinas",-22.9056,-47.0626],["Guarulhos",-23.4628,-46.5333],["Sao Bernardo",-23.6939,-46.5650],["Santo Andre",-23.6639,-46.5383],["Osasco",-23.5322,-46.7919],["Ribeirao Preto",-21.1775,-47.8103],["Sorocaba",-23.5015,-47.4526]],
+    "South": [["Porto Alegre",-30.0346,-51.2177],["Curitiba",-25.4290,-49.2654],["Florianopolis",-27.5954,-48.5482],["Londrina",-23.3045,-51.1696],["Joinville",-26.3044,-48.8487]],
+    "Northeast": [["Salvador",-12.9714,-38.5108],["Fortaleza",-3.7172,-38.5434],["Recife",-8.0476,-34.8811],["Natal",-5.7945,-35.2110],["Maceio",-9.6658,-35.7350],["Sao Luis",-2.5307,-44.3068],["Teresina",-5.0892,-42.8019]],
+    "North/Center": [["Brasilia",-15.7797,-47.9292],["Manaus",-3.1019,-60.0212],["Belem",-1.4558,-48.5044],["Goiania",-16.6864,-49.2643],["Campo Grande",-20.4697,-54.6201],["Cuiaba",-15.6014,-56.0979]]
+  },
+  "Mexico": {
+    "North": [["Mexico City",19.4326,-99.1332],["Guadalajara",20.6597,-103.3496],["Monterrey",25.6866,-100.3161],["Tijuana",32.5149,-117.0382],["Ciudad Juarez",31.7460,-106.4868],["Leon",21.1167,-101.6833],["Torreon",25.5333,-103.4167],["San Luis Potosi",22.1565,-100.9855],["Queretaro",20.5888,-100.3899],["Chihuahua",28.6353,-106.0889],["Mexicali",32.6519,-115.4683],["Culiacan",24.8000,-107.3833]],
+    "South": [["Puebla",19.0414,-98.2063],["Cancun",21.1619,-86.8515],["Merida",20.9674,-89.5926],["Oaxaca",17.0732,-96.7266],["Veracruz",19.1813,-96.1462],["Acapulco",16.8531,-99.8237],["Villahermosa",17.9892,-92.9475],["Tuxtla Gutierrez",16.7516,-93.1152]]
+  }
+};
+
+function loadLocCountry() {
+  const country = document.getElementById('locCountry').value;
+  if (!country || country === 'custom') {
+    document.getElementById('locStateWrap').style.display = 'none';
+    document.getElementById('locCityWrap').style.display = 'none';
+    document.getElementById('locAddWrap').style.display = 'none';
+    document.getElementById('locCustomWrap').style.display = country === 'custom' ? 'block' : 'none';
+    return;
+  }
+  document.getElementById('locCustomWrap').style.display = 'none';
+  const data = CITY_DATA[country] || {};
+  const states = Object.keys(data);
+  document.getElementById('locStateTabs').innerHTML = states.map(s =>
+    `<div class="state-tab on" data-state="${s}" onclick="toggleLocState(this)">${s}</div>`
+  ).join('');
+  document.getElementById('locStateWrap').style.display = states.length > 1 ? 'block' : 'none';
+  document.getElementById('locCityWrap').style.display = 'block';
+  document.getElementById('locAddWrap').style.display = 'block';
+  renderLocCities(country);
+}
+
+function toggleLocState(el) {
+  el.classList.toggle('on');
+  renderLocCities(document.getElementById('locCountry').value);
+}
+
+function selectAllLocStates() {
+  document.querySelectorAll('#locStateTabs .state-tab').forEach(t => t.classList.add('on'));
+  renderLocCities(document.getElementById('locCountry').value);
+}
+
+function selectNoLocStates() {
+  document.querySelectorAll('#locStateTabs .state-tab').forEach(t => t.classList.remove('on'));
+  renderLocCities(document.getElementById('locCountry').value);
+}
+
+function renderLocCities(country) {
+  const data = CITY_DATA[country] || {};
+  const onStates = [...document.querySelectorAll('#locStateTabs .state-tab.on')].map(t => t.dataset.state);
+  let html = '';
+  onStates.forEach(state => {
+    const cities = data[state] || [];
+    if (cities.length) {
+      if (onStates.length > 1) html += `<div style="font-size:10px;color:var(--acc);font-family:var(--mono);padding:4px 4px 2px;font-weight:600">${state}</div>`;
+      html += cities.map(([name, lat, lng]) =>
+        `<label class="region-check"><input type="checkbox" checked data-name="${name}" data-lat="${lat}" data-lng="${lng}" />${name}</label>`
+      ).join('');
+    }
+  });
+  document.getElementById('locCityList').innerHTML = html || '<div style="padding:8px;font-size:11px;color:var(--txt3)">No states selected</div>';
+}
+
+function selectAllLocCities() { document.querySelectorAll('#locCityList input').forEach(cb => cb.checked = true); }
+function selectNoLocCities() { document.querySelectorAll('#locCityList input').forEach(cb => cb.checked = false); }
+
+function addSelectedCities() {
+  const country = document.getElementById('locCountry').value;
+  const checked = [...document.querySelectorAll('#locCityList input:checked')];
+  if (!checked.length) { alert('Select at least one city'); return; }
+  checked.forEach(cb => {
+    const name = cb.dataset.name;
+    const lat = parseFloat(cb.dataset.lat);
+    const lng = parseFloat(cb.dataset.lng);
+    if (!activeLocations.find(l => l.label === name && l.country === country)) {
+      activeLocations.push({ label: name, country, lat, lng });
+    }
+  });
+  renderLocations();
+  estimateCost();
+}
+
+async function addCustomLoc() {
+  const query = document.getElementById('locCustomInput').value.trim();
+  if (!query) return;
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Enter your API key first'); return; }
+  const btn = document.getElementById('locCustomBtn');
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(query)}&key=${apiKey}`;
+    const r = await fetch(url);
+    const d = await r.json();
+    if (d.status !== 'OK' || !d.results.length) { alert(`Could not find "${query}"`); btn.textContent = '+'; btn.disabled = false; return; }
+    const loc = d.results[0].geometry.location;
+    activeLocations.push({ label: query.split(',')[0], country: 'Custom', lat: loc.lat, lng: loc.lng });
+    document.getElementById('locCustomInput').value = '';
+    renderLocations(); estimateCost();
+  } catch(e) { alert('Geocoding failed'); }
+  btn.textContent = '+'; btn.disabled = false;
+}
+
+function removeLocation(idx) { activeLocations.splice(idx, 1); renderLocations(); estimateCost(); }
+
+function clearLocations() {
+  if (activeLocations.length && !confirm('Clear all locations?')) return;
+  activeLocations = []; renderLocations(); estimateCost();
+}
+
+function renderLocations() {
+  const wrap = document.getElementById('locChips');
+  const countEl = document.getElementById('locCount');
+  if (!activeLocations.length) {
+    wrap.innerHTML = '<span style="font-size:11px;color:var(--txt3);font-style:italic;padding:2px 4px">No locations yet — select a country above</span>';
+    if (countEl) countEl.textContent = ''; return;
+  }
+  const byCountry = {};
+  activeLocations.forEach(l => { if (!byCountry[l.country]) byCountry[l.country] = []; byCountry[l.country].push(l); });
+  wrap.innerHTML = Object.entries(byCountry).map(([country, locs]) =>
+    `<div style="width:100%;font-size:10px;color:var(--acc);font-family:var(--mono);margin-bottom:2px;margin-top:4px">${country}</div>` +
+    locs.map(loc => {
+      const idx = activeLocations.indexOf(loc);
+      return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.3);color:var(--acc);border-radius:4px;padding:3px 8px;font-size:11px;font-family:var(--mono)">
+        ${esc(loc.label)}<span onclick="removeLocation(${idx})" style="cursor:pointer;color:var(--txt3);font-size:14px;line-height:1;margin-left:2px">×</span>
+      </span>`;
+    }).join('')
+  ).join('');
+  if (countEl) countEl.textContent = `${activeLocations.length} location${activeLocations.length !== 1 ? 's' : ''} selected`;
+}
+
+</script>
+{% endblock %}

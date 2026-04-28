@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin — DataLocater{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Verified</th>
+        <th>Free Credits</th>
+        <th>Paid Credits</th>
+        <th>Scrapes</th>
+        <th>Records</th>
+        <th>Joined</th>
+        <th>Last Login</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="bold">{{ u.email }}</td>
+        <td>{% if u.verified %}<span class="badge badge-green">✓</span>{% else %}<span class="badge badge-warn">pending</span>{% endif %}</td>
+        <td class="mono" style="color:var(--acc)">{{ u.free_records or 0 }}</td>
+        <td class="mono">{{ u.paid_records or 0 }}</td>
+        <td class="mono">{{ u.scrape_count }}</td>
+        <td class="mono">{{ "{:,}".format(u.total_records) }}</td>
+        <td class="text-dim text-sm">{{ u.created_at[:10] }}</td>
+        <td class="text-dim text-sm">{{ u.last_login[:10] if u.last_login else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

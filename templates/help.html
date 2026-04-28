@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Help & API Key Guide — DataLocater{% endblock %}
+{% block page_title %}Help & API Key Guide{% endblock %}
+
+{% block head %}
+<style>
+.help-layout{display:grid;grid-template-columns:200px 1fr;gap:24px}
+.help-nav{position:sticky;top:80px}
+.help-nav a{display:block;padding:6px 12px;font-size:13px;color:var(--txt2);text-decoration:none;border-radius:var(--r);margin-bottom:2px;border-left:2px solid transparent}
+.help-nav a:hover{color:var(--txt);background:var(--sur2)}
+.help-nav a.active{color:var(--acc);border-left-color:var(--acc)}
+.help-section{margin-bottom:40px;scroll-margin-top:80px}
+.help-section h2{font-size:18px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)}
+.help-section h3{font-size:14px;font-weight:600;color:var(--txt2);margin:16px 0 8px}
+.help-section p{font-size:14px;color:var(--txt2);margin-bottom:10px;line-height:1.7}
+.help-section ul{padding-left:20px;margin-bottom:10px}
+.help-section li{font-size:14px;color:var(--txt2);margin-bottom:6px;line-height:1.7}
+.step{display:flex;gap:16px;margin-bottom:20px;padding:16px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r2)}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#000;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-content h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.step-content p{font-size:13px;color:var(--txt2);margin:0;line-height:1.6}
+.code{font-family:var(--mono);font-size:12px;background:var(--sur2);border:1px solid var(--bdr);padding:12px 16px;border-radius:var(--r);margin:10px 0;color:var(--acc)}
+.tip{background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:var(--r);padding:12px 16px;font-size:13px;color:#67e8f9;margin:12px 0}
+.warn-box{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:var(--r);padding:12px 16px;font-size:13px;color:#fcd34d;margin:12px 0}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="help-layout">
+
+  <!-- Nav -->
+  <div class="help-nav">
+    <a href="#api-key" class="active">Getting an API Key</a>
+    <a href="#enable-api">Enable Places API</a>
+    <a href="#billing">Set Up Billing</a>
+    <a href="#using">Using DataLocater</a>
+    <a href="#keywords">Keywords Guide</a>
+    <a href="#regions">Regions Guide</a>
+    <a href="#budget">Budget & Cost</a>
+    <a href="#csv">CSV Export</a>
+    <a href="#mapcite">Mapcite Integration</a>
+    <a href="#faq">FAQ</a>
+  </div>
+
+  <!-- Content -->
+  <div>
+
+    <div class="help-section" id="api-key">
+      <h2>🔑 Getting a Google Places API Key</h2>
+      <p>DataLocater uses the Google Places API to search for businesses. You need a free Google Cloud account and API key. New accounts get <strong style="color:var(--grn)">$300 USD free credit</strong> — more than enough for thousands of searches.</p>
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Go to Google Cloud Console</h4>
+          <p>Open your browser and go to <a href="https://console.cloud.google.com" target="_blank" style="color:var(--acc)">console.cloud.google.com</a>. Sign in with your Google account (or create one free).</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Create a New Project</h4>
+          <p>Click the project dropdown at the top → <strong>New Project</strong>. Name it "DataLocater" or anything you like. Click <strong>Create</strong>.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Enable the Places API</h4>
+          <p>Go to <strong>APIs & Services → Library</strong>. Search for <strong>"Places API"</strong>. Click it and click <strong>Enable</strong>.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Set Up Billing</h4>
+          <p>Go to <strong>Billing</strong> in the left sidebar. Link a credit card. <strong>You won't be charged</strong> — the $300 free credit covers all your usage. Billing just needs to be active for the API to work.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Create Your API Key</h4>
+          <p>Go to <strong>APIs & Services → Credentials → + Create Credentials → API Key</strong>. Copy the key that appears. Paste it into DataLocater's API Key field.</p>
+        </div>
+      </div>
+
+      <div class="tip">
+        💡 <strong>Tip:</strong> Keep your API key private. Never share it publicly or paste it in a chat. If compromised, go to Credentials and click Regenerate Key.
+      </div>
+    </div>
+
+    <div class="help-section" id="billing">
+      <h2>💳 Understanding Costs</h2>
+      <p>Google Places Text Search costs <strong>$0.017 USD per query</strong>. DataLocater shows you an estimate before you start and pauses automatically when your budget is reached.</p>
+
+      <h3>Cost examples:</h3>
+      <ul>
+        <li>Pain clinics across Australia (15 keywords × 40 regions) = 600 queries = <strong>~$10 USD</strong></li>
+        <li>Physiotherapy across NSW only (7 keywords × 10 regions) = 70 queries = <strong>~$1.20 USD</strong></li>
+        <li>Full national sweep all categories (50 keywords × 70 regions) = 3,500 queries = <strong>~$60 USD</strong></li>
+      </ul>
+
+      <div class="warn-box">
+        ⚠ Set a budget limit before starting. DataLocater will pause and ask before exceeding it.
+      </div>
+    </div>
+
+    <div class="help-section" id="using">
+      <h2>🔍 Using DataLocater</h2>
+
+      <h3>Starting a scrape</h3>
+      <ol style="padding-left:20px;margin-bottom:10px">
+        <li style="margin-bottom:8px;color:var(--txt2)">Go to <strong style="color:var(--txt)">New Scrape</strong></li>
+        <li style="margin-bottom:8px;color:var(--txt2)">Enter your Google Places API key</li>
+        <li style="margin-bottom:8px;color:var(--txt2)">Select a category preset or enter custom keywords</li>
+        <li style="margin-bottom:8px;color:var(--txt2)">Choose your country and regions</li>
+        <li style="margin-bottom:8px;color:var(--txt2)">Set a budget (default $10 USD)</li>
+        <li style="margin-bottom:8px;color:var(--txt2)">Click <strong style="color:var(--acc)">▶ Start Scrape</strong></li>
+      </ol>
+
+      <h3>During a scrape</h3>
+      <p>Watch results come in live on the Activity Log, Map View, or Results Table tabs. The progress bar shows completion percentage. You can stop at any time and download what's been collected.</p>
+
+      <h3>Budget pause</h3>
+      <p>When your budget is reached, the scrape pauses and shows a dialog. You can extend by $5, $10, a custom amount, or stop and save the CSV.</p>
+    </div>
+
+    <div class="help-section" id="keywords">
+      <h2>📝 Keywords Guide</h2>
+      <p>Keywords are what gets searched in Google Maps. Be specific — Google searches for exact businesses matching your terms near each location.</p>
+
+      <h3>Good keyword examples:</h3>
+      <div class="code">pain management clinic<br>chronic pain specialist<br>physiotherapy clinic<br>medical imaging centre</div>
+
+      <h3>Tips:</h3>
+      <ul>
+        <li>Use the <strong>category presets</strong> — they've been tested and optimised</li>
+        <li>Don't add "Australia" — the location parameter handles that</li>
+        <li>More specific keywords = more relevant results but fewer total records</li>
+        <li>Try variations: "pain clinic" and "pain management centre" may return different results</li>
+      </ul>
+    </div>
+
+    <div class="help-section" id="regions">
+      <h2>📍 Regions Guide</h2>
+      <p>Each region is a central point with a search radius. DataLocater searches for businesses within that radius of each point.</p>
+
+      <h3>Radius settings:</h3>
+      <ul>
+        <li><strong>5km</strong> — Dense city centres (CBD)</li>
+        <li><strong>15km</strong> — Recommended for most suburbs (default)</li>
+        <li><strong>25km</strong> — Regional cities and towns</li>
+        <li><strong>50km</strong> — Large regional areas and outback</li>
+      </ul>
+
+      <div class="tip">
+        💡 Use 15km for cities and 50km for regional/rural areas to avoid gaps in coverage.
+      </div>
+    </div>
+
+    <div class="help-section" id="csv">
+      <h2>📥 CSV Export</h2>
+      <p>Every scrape exports to CSV with these columns:</p>
+      <div class="code">name, street_address, suburb, state, postcode, full_address,<br>latitude, longitude, rating, review_count, place_types,<br>search_keyword, search_region, place_id, scraped_at</div>
+      <p>The <strong>latitude</strong> and <strong>longitude</strong> columns are ready for direct import into Mapcite, Google Maps, or any GIS tool.</p>
+    </div>
+
+    <div class="help-section" id="mapcite">
+      <h2>🗺 Mapcite Integration</h2>
+      <p>DataLocater is designed to feed directly into Mapcite for MAID-based audience targeting.</p>
+
+      <h3>Workflow:</h3>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Scrape venues</h4>
+          <p>Run DataLocater to collect all target venues (pain clinics, physios, imaging centres etc.) with lat/long coordinates.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Import to Mapcite</h4>
+          <p>Upload the CSV to Mapcite. Each row becomes a geofence point. Set dwell time (e.g. 10 minutes) to distinguish visitors from passers-by.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Harvest MAIDs</h4>
+          <p>Mapcite captures Mobile Advertising IDs (MAIDs) of devices seen within each geofence. Practitioners = regular 9-5 visitors. Patients = irregular visitors.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Target & serve ads</h4>
+          <p>Use the MAID audience to serve targeted ads — NeuFit device ads to pain sufferers, practitioner ads to clinicians.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-section" id="faq">
+      <h2>❓ FAQ</h2>
+
+      <h3>Is this legal?</h3>
+      <p>Yes. DataLocater uses the official Google Places API which is a paid, licensed service. All data returned is publicly available on Google Maps.</p>
+
+      <h3>Why am I getting INVALID_REQUEST errors?</h3>
+      <p>Usually means the Places API isn't enabled on your project. Go to Google Cloud Console → APIs & Services → Library → Places API → Enable.</p>
+
+      <h3>Why is my API key being denied?</h3>
+      <p>Either billing isn't set up on your Google Cloud project, or the key was created in a different project than where Places API is enabled. Make sure both are in the same project.</p>
+
+      <h3>Can I run multiple scrapes at the same time?</h3>
+      <p>Not recommended — it can cause API rate limit issues. Run one at a time for best results.</p>
+
+      <h3>How do I deploy this online?</h3>
+      <p>DataLocater is built with Flask and can be deployed to any Python hosting platform — Railway, Render, Heroku, or a VPS. Change the secret key and database path for production.</p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Highlight active nav section on scroll
+const sections = document.querySelectorAll('.help-section');
+const navLinks = document.querySelectorAll('.help-nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+});
+</script>
+{% endblock %}

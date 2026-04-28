@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — DataLocater{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<a href="/scrape" class="btn btn-primary">🔍 New Scrape</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid4 mb-6">
+  <div class="stat-card">
+    <div class="stat-n">{{ stats.scrapes or 0 }}</div>
+    <div class="stat-l">Total Scrapes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" style="color:var(--acc)">{{ "{:,}".format(stats.total_records or 0) }}</div>
+    <div class="stat-l">Records Collected</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" style="color:var(--grn)">{{ stats.clients or 0 }}</div>
+    <div class="stat-l">Clients</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" style="color:var(--warn)">${{ "%.2f"|format(stats.total_cost or 0) }}</div>
+    <div class="stat-l">Total API Spend (USD)</div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="flex items-center justify-between mb-4">
+      <div class="card-title" style="margin:0">Recent Scrapes</div>
+      <a href="/results" class="btn btn-ghost btn-sm">View all →</a>
+    </div>
+    {% if recent %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Records</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for s in recent %}
+          <tr>
+            <td class="bold"><a href="/results/{{ s.id }}" style="color:var(--acc);text-decoration:none">{{ s.name }}</a>
+            {% if s.client_name %}<div class="text-xs text-dim">{{ s.client_name }}</div>{% endif %}</td>
+            <td class="mono">{{ "{:,}".format(s.records) }}</td>
+            <td>{% if s.status == "complete" %}<span class="badge badge-green">complete</span>
+            {% elif s.status == "running" %}<span class="badge badge-cyan">running</span>
+            {% elif s.status == "stopped" %}<span class="badge badge-warn">stopped</span>
+            {% else %}<span class="badge badge-gray">{{ s.status }}</span>{% endif %}</td>
+            <td class="text-dim text-sm">{{ s.created_at[:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:40px 20px">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">No scrapes yet</div>
+      <a href="/scrape" class="btn btn-primary mt-3">Start scraping</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    {% if recent %}
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center">
+        <div class="card-title" style="margin:0">Last Scrape — Map</div>
+        <a href="/results/{{ recent[0].id }}" style="font-size:11px;color:var(--acc);text-decoration:none">View detail →</a>
+      </div>
+      <div id="dashMap" style="height:260px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Last Scrape — By State</div>
+      <div id="stateStats" style="font-size:12px;color:var(--txt3);font-family:var(--mono);text-align:center;padding:16px">Loading...</div>
+    </div>
+    {% else %}
+    <div class="card" style="background:linear-gradient(135deg,rgba(6,182,212,0.08),rgba(59,130,246,0.08));border-color:rgba(6,182,212,0.2)">
+      <div class="card-title" style="color:var(--acc)">Getting Started</div>
+      <p class="text-sm text-muted mb-3">You need a Google Places API key to use DataLocater. New accounts get $300 free credit.</p>
+      <a href="/help" class="btn btn-primary btn-sm">Get API Key Guide →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if recent %}
+window.onload = async () => {
+  const map = L.map("dashMap", {zoomControl:false,attributionControl:false}).setView([-27,134],4);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19}).addTo(map);
+  try {
+    const r = await fetch("/api/dashboard-data");
+    const d = await r.json();
+    if (d.markers && d.markers.length) {
+      const bounds = [];
+      d.markers.forEach(m => {
+        if (m.lat && m.lng) {
+          L.circleMarker([m.lat,m.lng],{radius:4,fillColor:"#06b6d4",color:"#22d3ee",weight:1,opacity:0.8,fillOpacity:0.6})
+           .addTo(map).bindPopup("<b>"+m.name+"</b><br>"+(m.address||""));
+          bounds.push([m.lat,m.lng]);
+        }
+      });
+      if (bounds.length) map.fitBounds(bounds,{padding:[20,20]});
+    }
+    if (d.by_state && Object.keys(d.by_state).length) {
+      const total = Object.values(d.by_state).reduce((a,b)=>a+b,0);
+      document.getElementById("stateStats").innerHTML =
+        Object.entries(d.by_state).sort((a,b)=>b[1]-a[1]).map(([state,count]) => {
+          const pct = Math.round(count/total*100);
+          return "<div style='margin-bottom:10px'><div style='display:flex;justify-content:space-between;margin-bottom:3px'><span style='font-weight:600;color:var(--txt)'>"+state+"</span><span style='color:var(--acc)'>"+count.toLocaleString()+" <span style='color:var(--txt3)'>("+pct+"%)</span></span></div><div style='background:var(--sur2);border-radius:2px;height:4px'><div style='background:var(--acc);height:4px;border-radius:2px;width:"+Math.max(pct,2)+"%'></div></div></div>";
+        }).join("");
+    }
+  } catch(e) { console.error(e); }
+};
+{% endif %}
+</script>
+{% endblock %}

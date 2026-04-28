@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}{{ scrape.name }} — DataLocater{% endblock %}
+{% block page_title %}{{ scrape.name }}{% endblock %}
+
+{% block head %}
+<style>
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+#detailMap{height:400px;border-radius:var(--r2);border:1px solid var(--bdr)}
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-bar input,.filter-bar select{background:var(--sur2);border:1px solid var(--bdr2);color:var(--txt);font-size:12px;padding:6px 10px;border-radius:var(--r);outline:none;font-family:var(--mono)}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--acc)}
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="/api/download/scrape/{{ scrape.id }}" class="btn btn-success">↓ Download CSV</a>
+<a href="/results" class="btn btn-ghost">← Back</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Meta row -->
+<div class="grid4 mb-4">
+  <div class="stat-card">
+    <div class="stat-n" style="color:var(--acc)">{{ "{:,}".format(scrape.records) }}</div>
+    <div class="stat-l">Records</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n">{{ scrape.queries }}</div>
+    <div class="stat-l">API Queries</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" style="color:var(--warn)">${{ "%.2f"|format(scrape.cost or 0) }}</div>
+    <div class="stat-l">Cost USD</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" style="font-size:14px;padding-top:4px">{{ scrape.created_at[:10] }}</div>
+    <div class="stat-l">Date</div>
+  </div>
+</div>
+
+<!-- Map + state breakdown -->
+<div class="detail-layout">
+  <div>
+    <div class="card-title" style="margin-bottom:8px">Location Map</div>
+    <div id="detailMap"></div>
+  </div>
+  <div>
+    <div class="card-title" style="margin-bottom:8px">Breakdown by State</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>State</th><th>Records</th><th>%</th></tr></thead>
+        <tbody id="stateBreakdown"></tbody>
+      </table>
+    </div>
+    <div class="card-title" style="margin:16px 0 8px">Top Keywords</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword</th><th>Records</th></tr></thead>
+        <tbody id="kwBreakdown"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Filter + table -->
+<div class="card-title" style="margin-bottom:10px">All Records</div>
+<div class="filter-bar">
+  <input type="text" id="filterName" placeholder="Search name…" oninput="filterTable()">
+  <input type="text" id="filterSuburb" placeholder="Suburb…" oninput="filterTable()">
+  <select id="filterState" onchange="filterTable()">
+    <option value="">All states</option>
+  </select>
+  <select id="filterKw" onchange="filterTable()">
+    <option value="">All keywords</option>
+  </select>
+  <span id="filterCount" style="font-size:12px;color:var(--txt3);align-self:center;font-family:var(--mono)"></span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Street</th><th>Suburb</th><th>State</th>
+        <th>Post</th><th>Rating</th><th>Reviews</th><th>Keyword</th>
+      </tr>
+    </thead>
+    <tbody id="detailBody"></tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const records = {{ records | tojson }};
+let filtered = [...records];
+let map;
+
+window.onload = () => {
+  initMap();
+  buildBreakdowns();
+  buildFilters();
+  renderTable();
+};
+
+function initMap() {
+  map = L.map('detailMap').setView([-27, 134], 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution:'© CartoDB', maxZoom:19
+  }).addTo(map);
+  records.forEach(r => {
+    if (r.latitude && r.longitude) {
+      L.circleMarker([r.latitude, r.longitude], {
+        radius:4, fillColor:'#06b6d4', color:'#22d3ee',
+        weight:1, opacity:0.9, fillOpacity:0.7
+      }).addTo(map).bindPopup(`<b>${r.name}</b><br>${r.full_address}`);
+    }
+  });
+}
+
+function buildBreakdowns() {
+  const states = {}, kws = {};
+  records.forEach(r => {
+    states[r.state] = (states[r.state]||0)+1;
+    kws[r.search_keyword] = (kws[r.search_keyword]||0)+1;
+  });
+  const total = records.length;
+  document.getElementById('stateBreakdown').innerHTML =
+    Object.entries(states).sort((a,b)=>b[1]-a[1]).map(([s,n]) =>
+      `<tr><td class="bold">${s}</td><td class="mono" style="color:var(--acc)">${n.toLocaleString()}</td><td class="text-dim">${Math.round(n/total*100)}%</td></tr>`
+    ).join('');
+  document.getElementById('kwBreakdown').innerHTML =
+    Object.entries(kws).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n]) =>
+      `<tr><td class="text-muted" style="font-size:12px">${k}</td><td class="mono">${n.toLocaleString()}</td></tr>`
+    ).join('');
+}
+
+function buildFilters() {
+  const states = [...new Set(records.map(r=>r.state))].sort();
+  const kws = [...new Set(records.map(r=>r.search_keyword))].sort();
+  document.getElementById('filterState').innerHTML =
+    '<option value="">All states</option>' + states.map(s=>`<option>${s}</option>`).join('');
+  document.getElementById('filterKw').innerHTML =
+    '<option value="">All keywords</option>' + kws.map(k=>`<option>${k}</option>`).join('');
+}
+
+function filterTable() {
+  const name = document.getElementById('filterName').value.toLowerCase();
+  const suburb = document.getElementById('filterSuburb').value.toLowerCase();
+  const state = document.getElementById('filterState').value;
+  const kw = document.getElementById('filterKw').value;
+  filtered = records.filter(r =>
+    (!name || r.name.toLowerCase().includes(name)) &&
+    (!suburb || (r.suburb||'').toLowerCase().includes(suburb)) &&
+    (!state || r.state === state) &&
+    (!kw || r.search_keyword === kw)
+  );
+  renderTable();
+}
+
+function renderTable() {
+  document.getElementById('filterCount').textContent = `${filtered.length.toLocaleString()} of ${records.length.toLocaleString()}`;
+  const show = filtered.slice(0, 500);
+  document.getElementById('detailBody').innerHTML = show.map(r =>
+    `<tr>
+      <td class="bold">${esc(r.name)}</td>
+      <td style="font-size:12px;color:var(--txt2)">${esc(r.street_address)}</td>
+      <td>${esc(r.suburb)}</td>
+      <td><span class="badge badge-blue">${esc(r.state)}</span></td>
+      <td class="mono">${esc(r.postcode)}</td>
+      <td class="mono">${r.rating ? '★ '+r.rating : '—'}</td>
+      <td class="mono text-dim">${r.review_count||'—'}</td>
+      <td style="font-size:11px;color:var(--txt3)">${esc(r.search_keyword)}</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--txt3)">No matching records</td></tr>';
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+</script>
+{% endblock %}

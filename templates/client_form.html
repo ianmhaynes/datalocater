@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if client else 'New' }} Client — DataLocater{% endblock %}
+{% block page_title %}{{ 'Edit Client' if client else 'New Client' }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="/clients" class="btn btn-ghost">← Back to Clients</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:560px">
+  <form method="POST" class="card">
+    <div class="card-title">Client Details</div>
+
+    <div class="form-group">
+      <label class="form-label">Name *</label>
+      <input type="text" name="name" class="form-input" required
+             value="{{ client.name if client else '' }}" placeholder="e.g. John Smith" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Company</label>
+      <input type="text" name="company" class="form-input"
+             value="{{ client.company if client else '' }}" placeholder="e.g. NeuFit Australia" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-input"
+             value="{{ client.email if client else '' }}" placeholder="client@example.com" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Google Places API Key</label>
+      <input type="text" name="api_key" class="form-input" style="font-family:var(--mono);font-size:12px"
+             value="{{ client.api_key if client else '' }}" placeholder="AIzaSy…" />
+      <div class="form-hint">Store client's own API key — charges go to their Google account</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea name="notes" class="form-input">{{ client.notes if client else '' }}</textarea>
+    </div>
+
+    <div class="flex gap-3 mt-4">
+      <button type="submit" class="btn btn-primary">{{ 'Save Changes' if client else 'Create Client' }}</button>
+      <a href="/clients" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

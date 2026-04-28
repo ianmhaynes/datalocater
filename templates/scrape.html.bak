@@ -1,0 +1,572 @@
+{% extends "base.html" %}
+{% block title %}New Scrape — DataLocater{% endblock %}
+{% block page_title %}New Scrape{% endblock %}
+
+{% block head %}
+<style>
+.scrape-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 56px);margin:-24px;overflow:hidden}
+.scrape-sidebar{background:var(--sur);border-right:1px solid var(--bdr);overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.scrape-main{display:flex;flex-direction:column;overflow:hidden}
+
+.slabel{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);margin-bottom:6px}
+
+/* Presets */
+.preset-list{display:flex;flex-direction:column;gap:4px}
+.preset-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--r);border:1px solid transparent;cursor:pointer;transition:all 0.12s}
+.preset-item:hover{background:var(--sur2)}
+.preset-item.active{background:rgba(6,182,212,0.08);border-color:rgba(6,182,212,0.3)}
+.preset-item.active .preset-count{display:block}
+.preset-icon{font-size:16px;flex-shrink:0}
+.preset-name{font-size:12px;font-weight:500;color:var(--txt)}
+.preset-count{font-size:10px;color:var(--txt3);font-family:var(--mono);display:none}
+
+/* Regions */
+.country-select{margin-bottom:10px}
+.state-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.state-tab{font-size:11px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--bdr2);background:var(--sur2);color:var(--txt2);cursor:pointer;font-family:var(--mono);transition:all 0.12s}
+.state-tab.on{border-color:var(--acc2);color:var(--acc2);background:rgba(59,130,246,0.08)}
+.region-check-list{max-height:160px;overflow-y:auto;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--r);padding:6px}
+.region-check{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:4px;cursor:pointer;font-size:12px;color:var(--txt2)}
+.region-check:hover{background:rgba(255,255,255,0.04);color:var(--txt)}
+.region-check input{accent-color:var(--acc2);cursor:pointer}
+
+/* Custom keywords */
+.kw-textarea{font-family:var(--mono);font-size:11px;height:90px;resize:vertical;background:var(--sur2);border:1px solid var(--bdr2);color:var(--txt);padding:8px;border-radius:var(--r);outline:none;width:100%}
+.kw-textarea:focus{border-color:var(--acc)}
+
+/* Budget row */
+.budget-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-label{font-size:11px;color:var(--txt2);margin-bottom:4px}
+.mini-input{background:var(--sur2);border:1px solid var(--bdr2);color:var(--txt);font-size:12px;padding:6px 10px;border-radius:var(--r);outline:none;width:100%;font-family:var(--mono)}
+.mini-input:focus{border-color:var(--acc)}
+
+/* Action buttons */
+.action-area{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid var(--bdr)}
+.cost-est{font-size:10px;color:var(--txt3);font-family:var(--mono);text-align:center}
+
+/* Main area tabs */
+.main-tabs{display:flex;background:var(--sur);border-bottom:1px solid var(--bdr);padding:0 20px;flex-shrink:0}
+.main-tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.12s}
+.main-tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* Progress bar */
+.progress-strip{background:var(--sur);border-bottom:1px solid var(--bdr);padding:10px 20px;flex-shrink:0;display:none}
+.progress-strip.show{display:block}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.progress-label{font-size:12px;color:var(--txt2);font-family:var(--mono)}
+.progress-metrics{display:flex;gap:16px}
+.pm{font-family:var(--mono);font-size:12px}
+.pm span{color:var(--acc)}
+.pbg{background:var(--sur2);height:4px;border-radius:2px}
+.pbar{background:linear-gradient(90deg,var(--acc),var(--acc2));height:4px;border-radius:2px;transition:width 0.4s;width:0%}
+
+/* Results area */
+.results-area{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tab-pane{display:none;flex:1;overflow:hidden;flex-direction:column}
+.tab-pane.active{display:flex}
+
+/* Log */
+.log-area{flex:1;overflow-y:auto;padding:12px 20px;font-family:var(--mono);font-size:11px}
+.log-line{display:flex;gap:10px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.log-ts{color:var(--txt3);flex-shrink:0;min-width:60px}
+.log-msg{color:var(--txt2)}.log-msg.ok{color:var(--grn)}.log-msg.warn{color:var(--warn)}.log-msg.error{color:var(--dan)}
+
+/* Map */
+#map{flex:1;min-height:400px}
+
+/* Results table pane */
+.results-table-pane{flex:1;overflow:auto}
+
+/* Status dot */
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--txt3);display:inline-block;margin-right:6px;vertical-align:middle}
+.sdot.run{background:var(--acc);animation:pulse 1.5s infinite}
+.sdot.done{background:var(--grn)}
+.sdot.pause{background:var(--warn)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* Budget dialog */
+.dlg-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.dlg-stat{background:var(--sur2);border-radius:var(--r);padding:12px;text-align:center}
+.dlg-stat-n{font-family:var(--mono);font-size:22px;font-weight:700}
+.dlg-stat-l{font-size:10px;color:var(--txt3);text-transform:uppercase;margin-top:4px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="scrape-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="scrape-sidebar">
+
+    <!-- Scrape name -->
+    <div>
+      <div class="slabel">Scrape Name</div>
+      <input class="mini-input" id="scrapeName" placeholder="e.g. Pain Clinics AU April 2026" style="width:100%" />
+    </div>
+
+    <!-- Client -->
+    <div>
+      <div class="slabel">Client (optional)</div>
+      <select class="mini-input" id="clientId">
+        <option value="">No client</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.name }}{% if c.company %} — {{ c.company }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- API Key -->
+    <div>
+      <div class="slabel">Google Places API Key</div>
+      <div style="display:flex;gap:6px">
+        <input type="password" class="mini-input" id="apiKey" placeholder="AIzaSy…" style="flex:1" />
+        <button type="button" onclick="saveKey()" style="background:var(--sur2);border:1px solid var(--bdr2);color:var(--acc);border-radius:var(--r);padding:0 12px;cursor:pointer;font-size:13px;white-space:nowrap">💾 Save</button>
+      </div>
+      <div style="font-size:10px;color:var(--txt3);margin-top:3px"><a href="/help" style="color:var(--acc);text-decoration:none">How to get a key →</a></div>
+    </div>
+
+    <!-- Category Presets -->
+    <div>
+      <div class="slabel">Category</div>
+      <div class="preset-list">
+        {% for pid, preset in presets.items() %}
+        <div class="preset-item {% if pid == 'pain_clinics' %}active{% endif %}"
+             data-id="{{ pid }}" onclick="selectPreset('{{ pid }}')">
+          <span class="preset-icon">{{ preset.icon }}</span>
+          <div>
+            <div class="preset-name">{{ preset.label }}</div>
+            <div class="preset-count">{% if pid != 'custom' %}{{ preset.keywords|length }} keywords{% else %}custom{% endif %}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Custom keywords -->
+    <div id="customKwWrap" style="display:none">
+      <div class="slabel">Custom Keywords (one per line)</div>
+      <textarea class="kw-textarea" id="customKw" placeholder="pain management clinic&#10;chronic pain specialist&#10;back pain doctor"></textarea>
+    </div>
+
+    <!-- Country -->
+    <div>
+      <div class="slabel">Country</div>
+      <select class="mini-input country-select" id="country" onchange="loadCountry()">
+        {% for country in regions.keys() %}
+        <option value="{{ country }}" {% if country == 'Australia' %}selected{% endif %}>{{ country }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Regions -->
+    <div>
+      <div class="slabel" style="display:flex;justify-content:space-between">
+        <span>Regions</span>
+        <span style="font-size:10px;cursor:pointer;color:var(--acc)" onclick="toggleAllRegions(true)">All</span>
+        <span style="font-size:10px;cursor:pointer;color:var(--txt3)" onclick="toggleAllRegions(false)">None</span>
+      </div>
+      <div class="state-tabs" id="stateTabs"></div>
+      <div class="region-check-list" id="regionList"></div>
+    </div>
+
+    <!-- Budget & Radius -->
+    <div>
+      <div class="slabel">Settings</div>
+      <div class="budget-row">
+        <div>
+          <div class="mini-label">Budget (USD $)</div>
+          <input type="number" class="mini-input" id="budget" value="10" min="1" max="9999" />
+        </div>
+        <div>
+          <div class="mini-label">Radius</div>
+          <select class="mini-input" id="radius">
+            <option value="5000">5 km</option>
+            <option value="10000">10 km</option>
+            <option value="15000" selected>15 km</option>
+            <option value="25000">25 km</option>
+            <option value="50000">50 km</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-area">
+      <button class="btn btn-primary btn-full btn-lg" id="btnStart" onclick="startScrape()">▶ Start Scrape</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button class="btn btn-danger btn-full" id="btnStop" onclick="stopScrape()" disabled>■ Stop</button>
+        <button class="btn btn-success btn-full" id="btnDl" onclick="downloadCSV()" disabled>↓ CSV</button>
+      </div>
+      <div class="cost-est" id="costEst"></div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <div class="scrape-main">
+
+    <!-- Progress strip -->
+    <div class="progress-strip" id="progressStrip">
+      <div class="progress-info">
+        <div class="progress-label">
+          <span class="sdot" id="sdot"></span>
+          <span id="statusText">Ready</span>
+          &nbsp;·&nbsp;
+          <span id="currentQuery" style="color:var(--txt3)">—</span>
+        </div>
+        <div class="progress-metrics">
+          <div class="pm">Records: <span id="mRec">0</span></div>
+          <div class="pm">Queries: <span id="mQ">0</span></div>
+          <div class="pm">Cost: <span id="mC">$0.00</span></div>
+          <div class="pm">Progress: <span id="mPct">0%</span></div>
+        </div>
+      </div>
+      <div class="pbg"><div class="pbar" id="pbar"></div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="main-tabs">
+      <div class="main-tab active" data-tab="log" onclick="switchTab('log')">Activity Log</div>
+      <div class="main-tab" data-tab="map" onclick="switchTab('map')">Map View</div>
+      <div class="main-tab" data-tab="table" onclick="switchTab('table')">Results Table</div>
+    </div>
+
+    <!-- Tab panes -->
+    <div class="results-area">
+
+      <!-- Log pane -->
+      <div class="tab-pane active" id="pane-log">
+        <div class="log-area" id="logArea">
+          <div style="padding:60px;text-align:center;color:var(--txt3);font-size:12px">
+            Configure your scrape and click Start — activity will appear here
+          </div>
+        </div>
+      </div>
+
+      <!-- Map pane -->
+      <div class="tab-pane" id="pane-map">
+        <div id="map"></div>
+      </div>
+
+      <!-- Table pane -->
+      <div class="tab-pane" id="pane-table">
+        <div class="results-table-pane">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th><th>Address</th><th>Suburb</th>
+                <th>State</th><th>Post</th><th>Rating</th><th>Keyword</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--txt3);font-size:12px">No results yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Budget pause dialog -->
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <h2 style="color:var(--warn)">⚠ Budget Limit Reached</h2>
+    <div class="dlg-stats">
+      <div class="dlg-stat">
+        <div class="dlg-stat-n" id="dlgRec" style="color:var(--acc)">0</div>
+        <div class="dlg-stat-l">Records</div>
+      </div>
+      <div class="dlg-stat">
+        <div class="dlg-stat-n" id="dlgQ">0</div>
+        <div class="dlg-stat-l">Queries</div>
+      </div>
+      <div class="dlg-stat">
+        <div class="dlg-stat-n" id="dlgCost" style="color:var(--warn)">$0</div>
+        <div class="dlg-stat-l">Spent</div>
+      </div>
+    </div>
+    <p class="text-sm text-muted mb-4">How would you like to proceed?</p>
+    <div class="dialog-btns">
+      <button class="btn btn-primary btn-full" onclick="extend(5)">+ Extend by $5.00 and continue</button>
+      <button class="btn btn-secondary btn-full" style="background:rgba(59,130,246,0.15);color:var(--acc2);border-color:rgba(59,130,246,0.3)" onclick="extend(10)">+ Extend by $10.00 and continue</button>
+      <button class="btn btn-ghost btn-full" onclick="customExtend()">Enter custom amount…</button>
+      <button class="btn btn-danger btn-full" onclick="saveStop()">Save CSV and stop now</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PRESETS = {{ presets | tojson }};
+const ALL_REGIONS = {{ regions | tojson }};
+let selectedPreset = '{{ request.args.get("preset", "pain_clinics") }}';
+let map, markers = [];
+let jobId = null, pollTimer = null;
+let activeState = null;
+
+// ── Init ──────────────────────────────────────────────────────────
+window.onload = () => {
+  selectPreset(selectedPreset);
+  loadCountry();
+  initMap();
+  estimateCost();
+  loadSavedKey();
+  // Set default name
+  const d = new Date();
+  document.getElementById('scrapeName').value = `Scrape ${d.getDate()} ${d.toLocaleString('default',{month:'short'})} ${d.getFullYear()}`;
+};
+
+// ── Map ───────────────────────────────────────────────────────────
+function initMap() {
+  map = L.map('map').setView([-27, 134], 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© CartoDB', maxZoom: 19
+  }).addTo(map);
+}
+
+function addMarkers(newMarkers) {
+  newMarkers.forEach(m => {
+    if (m.lat && m.lng) {
+      const marker = L.circleMarker([m.lat, m.lng], {
+        radius: 5, fillColor: '#06b6d4', color: '#22d3ee',
+        weight: 1, opacity: 0.9, fillOpacity: 0.7
+      }).addTo(map);
+      marker.bindPopup(`<b>${m.name}</b><br>${m.address}${m.rating ? '<br>★ ' + m.rating : ''}`);
+      markers.push(marker);
+    }
+  });
+}
+
+// ── Preset selection ──────────────────────────────────────────────
+function selectPreset(id) {
+  selectedPreset = id;
+  document.querySelectorAll('.preset-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === id);
+  });
+  document.getElementById('customKwWrap').style.display = id === 'custom' ? 'block' : 'none';
+  estimateCost();
+}
+
+// ── Regions ───────────────────────────────────────────────────────
+function loadCountry() {
+  const country = document.getElementById('country').value;
+  const regions = ALL_REGIONS[country] || {};
+  const states = Object.keys(regions);
+
+  // State tabs
+  const tabs = document.getElementById('stateTabs');
+  tabs.innerHTML = states.map(s =>
+    `<div class="state-tab on" data-state="${s}" onclick="toggleState(this)">${s}</div>`
+  ).join('');
+
+  activeState = states[0];
+  showStateRegions(activeState);
+  estimateCost();
+}
+
+function toggleState(el) {
+  el.classList.toggle('on');
+  estimateCost();
+}
+
+function showStateRegions(state) {
+  const country = document.getElementById('country').value;
+  const regions = ALL_REGIONS[country]?.[state] || [];
+  const list = document.getElementById('regionList');
+  list.innerHTML = regions.map(([name]) =>
+    `<label class="region-check">
+      <input type="checkbox" checked data-state="${state}" data-region="${name}" onchange="estimateCost()"/>
+      ${name}
+    </label>`
+  ).join('');
+}
+
+function toggleAllRegions(on) {
+  document.querySelectorAll('#regionList input').forEach(cb => cb.checked = on);
+  estimateCost();
+}
+
+function getSelectedRegions() {
+  const country = document.getElementById('country').value;
+  const regions = ALL_REGIONS[country] || {};
+  const selected = {};
+  const activeStates = [...document.querySelectorAll('.state-tab.on')].map(t => t.dataset.state);
+
+  // For all active states, include all their regions
+  activeStates.forEach(state => {
+    const stateRegions = regions[state] || [];
+    selected[state] = stateRegions.map(([name]) => name);
+  });
+  return selected;
+}
+
+// ── Cost estimate ─────────────────────────────────────────────────
+function estimateCost() {
+  const country = document.getElementById('country').value;
+  const regions = ALL_REGIONS[country] || {};
+  const activeStates = [...document.querySelectorAll('.state-tab.on')].map(t => t.dataset.state);
+  let totalRegions = activeStates.reduce((a, s) => a + (regions[s]?.length || 0), 0);
+
+  const kwCount = selectedPreset === 'custom'
+    ? document.getElementById('customKw').value.split('\n').filter(k => k.trim()).length
+    : (PRESETS[selectedPreset]?.keywords?.length || 0);
+
+  const queries = kwCount * totalRegions;
+  const cost = (queries * 0.017).toFixed(2);
+  document.getElementById('costEst').textContent =
+    `${kwCount} keywords × ${totalRegions} regions = ~${queries} queries · est. USD $${cost}`;
+}
+
+// ── Tab switching ─────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-'+tab));
+  if (tab === 'map') setTimeout(() => map.invalidateSize(), 100);
+}
+
+// ── Scrape ────────────────────────────────────────────────────────
+async function startScrape() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Please enter your Google Places API key'); return; }
+
+  let keywords = [];
+  if (selectedPreset === 'custom') {
+    keywords = document.getElementById('customKw').value.split('\n').map(k=>k.trim()).filter(Boolean);
+    if (!keywords.length) { alert('Enter at least one keyword'); return; }
+  } else {
+    keywords = PRESETS[selectedPreset]?.keywords || [];
+  }
+
+  const selectedRegions = getSelectedRegions();
+  if (!Object.keys(selectedRegions).length) { alert('Select at least one region'); return; }
+
+  const resp = await fetch('/api/start', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      api_key: apiKey,
+      keywords,
+      regions: selectedRegions,
+      country: document.getElementById('country').value,
+      budget: +document.getElementById('budget').value || 10,
+      radius: +document.getElementById('radius').value || 15000,
+      name: document.getElementById('scrapeName').value || 'Scrape',
+      client_id: document.getElementById('clientId').value || null,
+    })
+  });
+  const data = await resp.json();
+  if (data.error) { alert(data.error); return; }
+
+  jobId = data.job_id;
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnStop').disabled = false;
+  document.getElementById('btnDl').disabled = true;
+  document.getElementById('progressStrip').classList.add('show');
+  setStatus('run', 'Running…');
+  pollTimer = setInterval(poll, 1200);
+}
+
+let lastMarkerCount = 0;
+async function poll() {
+  if (!jobId) return;
+  const r = await fetch(`/api/status/${jobId}`);
+  const d = await r.json();
+
+  document.getElementById('mRec').textContent = d.records.toLocaleString();
+  document.getElementById('mQ').textContent = d.queries;
+  document.getElementById('mC').textContent = `$${d.cost.toFixed(2)}`;
+  document.getElementById('mPct').textContent = `${d.progress}%`;
+  document.getElementById('pbar').style.width = d.progress + '%';
+  document.getElementById('currentQuery').textContent = d.current || '';
+
+  // Log
+  document.getElementById('logArea').innerHTML = d.log.slice().reverse().map(l =>
+    `<div class="log-line"><span class="log-ts">${l.ts}</span><span class="log-msg ${l.kind||''}">${esc(l.msg)}</span></div>`
+  ).join('');
+
+  // Map markers (only new ones)
+  if (d.markers && d.markers.length > lastMarkerCount) {
+    addMarkers(d.markers.slice(lastMarkerCount));
+    lastMarkerCount = d.markers.length;
+  }
+
+  // Results table (show count)
+  if (d.records > 0) {
+    document.getElementById('resultsBody').innerHTML =
+      `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--txt2);font-family:var(--mono);font-size:13px">
+        ${d.records.toLocaleString()} records collected — <button class="btn btn-primary btn-sm" onclick="downloadCSV()">↓ Download CSV</button>
+      </td></tr>`;
+  }
+
+  if (d.status === 'budget_pause') {
+    clearInterval(pollTimer);
+    document.getElementById('dlgRec').textContent = d.records.toLocaleString();
+    document.getElementById('dlgQ').textContent = d.queries;
+    document.getElementById('dlgCost').textContent = `$${d.cost.toFixed(2)}`;
+    document.getElementById('overlay').classList.add('show');
+    setStatus('pause', 'Budget limit reached');
+  }
+
+  if (d.status === 'complete' || d.status === 'stopped') {
+    clearInterval(pollTimer);
+    setStatus('done', `${d.status === 'complete' ? 'Complete' : 'Stopped'} — ${d.records.toLocaleString()} records`);
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+    document.getElementById('btnDl').disabled = false;
+  }
+}
+
+async function stopScrape() {
+  if (!jobId) return;
+  clearInterval(pollTimer);
+  await fetch(`/api/stop/${jobId}`, {method:'POST'});
+  setStatus('done', 'Stopped');
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  document.getElementById('btnDl').disabled = false;
+}
+
+async function extend(amt) {
+  document.getElementById('overlay').classList.remove('show');
+  await fetch(`/api/extend/${jobId}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({amount: amt})
+  });
+  setStatus('run', 'Continuing…');
+  pollTimer = setInterval(poll, 1200);
+}
+
+async function customExtend() {
+  const amt = parseFloat(prompt('Extend budget by USD $:', '5'));
+  if (amt > 0) extend(amt);
+}
+
+async function saveStop() {
+  document.getElementById('overlay').classList.remove('show');
+  await stopScrape();
+  downloadCSV();
+}
+
+function downloadCSV() {
+  if (jobId) window.location.href = `/api/download/${jobId}`;
+}
+
+function setStatus(state, text) {
+  document.getElementById('sdot').className = 'sdot ' + state;
+  document.getElementById('statusText').textContent = text;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Init estimate on custom kw change
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('customKw')?.addEventListener('input', estimateCost);
+});
+</script>
+{% endblock %}

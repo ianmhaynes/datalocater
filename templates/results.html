@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Results — DataLocater{% endblock %}
+{% block page_title %}Results{% endblock %}
+
+{% block topbar_actions %}
+<a href="/scrape" class="btn btn-primary">🔍 New Scrape</a>
+{% endblock %}
+
+{% block content %}
+
+{% if scrapes %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Client</th>
+        <th>Country</th>
+        <th>Records</th>
+        <th>Queries</th>
+        <th>Cost (USD)</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in scrapes %}
+      <tr>
+        <td class="bold">
+          <a href="/results/{{ s.id }}" style="color:var(--acc);text-decoration:none">{{ s.name }}</a>
+        </td>
+        <td class="text-muted">{{ s.client_name or '—' }}</td>
+        <td class="text-muted">{{ s.country or 'Australia' }}</td>
+        <td class="mono" style="color:var(--acc)">{{ "{:,}".format(s.records) }}</td>
+        <td class="mono">{{ s.queries }}</td>
+        <td class="mono">${{ "%.2f"|format(s.cost or 0) }}</td>
+        <td>
+          {% if s.status == 'complete' %}<span class="badge badge-green">complete</span>
+          {% elif s.status == 'running' %}<span class="badge badge-cyan">running</span>
+          {% elif s.status == 'stopped' %}<span class="badge badge-warn">stopped</span>
+          {% else %}<span class="badge badge-gray">{{ s.status }}</span>{% endif %}
+        </td>
+        <td class="text-dim text-sm">{{ s.created_at[:16].replace('T',' ') }}</td>
+        <td>
+          <div class="flex gap-2">
+            <a href="/results/{{ s.id }}" class="btn btn-ghost btn-sm">View</a>
+            <a href="/api/download/scrape/{{ s.id }}" class="btn btn-secondary btn-sm">CSV</a>
+            <button class="btn btn-danger btn-sm" onclick="deleteScrape('{{ s.id }}', '{{ s.name }}')">✕</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📋</div>
+  <div class="empty-title">No scrapes yet</div>
+  <div class="empty-sub">Your completed scrapes will appear here</div>
+  <a href="/scrape" class="btn btn-primary mt-3">Run your first scrape</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function deleteScrape(id, name) {
+  if (!confirm(`Delete "${name}" and all its results? This cannot be undone.`)) return;
+  await fetch(`/api/delete/scrape/${id}`, {method:'POST'});
+  location.reload();
+}
+</script>
+{% endblock %}
